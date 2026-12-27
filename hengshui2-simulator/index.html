@@ -31,7 +31,7 @@ canvas.webgl{display:block;width:100%;height:100%}
 #matchHud{top:calc(env(safe-area-inset-top,0px) + 86px);left:50%;transform:translateX(-50%);display:none;text-align:center;padding:8px 18px}
 #matchScore{font-size:26px;font-weight:900;letter-spacing:2px;font-variant-numeric:tabular-nums}
 #matchInfo{font-size:12px;color:#ffd75e;font-weight:700}
-#toast{left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 132px);transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;font-size:14px;font-weight:700;line-height:1.45;display:none}
+#toast{left:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 132px);transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;font-size:14px;font-weight:700;line-height:1.45;display:none;z-index:20}
 #warn{left:50%;top:24%;transform:translateX(-50%);display:none;text-align:center;color:#fff;background:rgba(160,10,10,.82);border:2px solid #ffb3b3;border-radius:12px;padding:10px 18px;font-size:17px;font-weight:900;box-shadow:0 0 30px rgba(255,0,0,.5)}
 #vignette{position:fixed;inset:0;z-index:9;pointer-events:none;box-shadow:inset 0 0 120px rgba(255,0,0,0);transition:box-shadow .18s}
 #controls{position:fixed;z-index:11;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);pointer-events:none}
@@ -97,9 +97,14 @@ tr.now td{background:rgba(198,40,40,.45)}
 #phoneContent h3{margin:4px 0 10px;text-align:center}
 #phoneClose{width:100%;margin-top:12px;background:#c62828;border-color:#ffd75e}
 @media(max-width:640px){
- .invSlot{width:50px;height:52px;min-width:50px;font-size:9px}
+ .invSlot{width:min(50px,calc((96vw - 30px)/6));height:52px;min-width:0;font-size:9px}
  .invSlot span{font-size:18px}
- #inventory{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 148px)}
+ /* Bottom stack, low to high: controls (~126px) -> inventory -> toast text -> fire button.
+    Toast sits fully above the inventory row so item slots never cover the text. */
+ #inventory{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 134px);max-width:96vw}
+ #toast{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px);max-width:calc(100vw - 20px)}
+ #attackBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 288px);right:14px;width:84px;height:84px}
+ #cctvHud{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 288px);width:calc(100vw - 20px)}
  #clock{font-size:20px}#clockBox{min-width:96px}#stats{display:none}
  #minimap{width:104px;height:82px}
  #objTitle{font-size:13px}#objSub{font-size:11px}
@@ -109,6 +114,13 @@ tr.now td{background:rgba(198,40,40,.45)}
  #interactBtn{min-width:104px}
  #matchHud{top:calc(env(safe-area-inset-top,0px) + 158px);padding:5px 12px}
  #matchScore{font-size:19px}
+}
+@media(max-height:500px){
+ /* Short/landscape screens: fire button drops beside the toast instead of
+    stacking above it, and the toast narrows so the two never overlap. */
+ #attackBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px)}
+ #toast{left:10px;transform:none;max-width:calc(100vw - 140px)}
+ #cctvHud{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 196px)}
 }
 </style>
 </head>
