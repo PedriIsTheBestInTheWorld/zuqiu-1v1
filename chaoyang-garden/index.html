@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>朝阳花园军事地理分析 · 衡水桃城</title>
+<style>
+:root{
+  --bg:#e8ebe2; --panel:#f4f5ee; --panel2:#dde2d2; --ink:#1d2618; --muted:#5a6650;
+  --line:#b9c2a8; --accent:#4a6b2f; --accent2:#b3541e; --water:#3d7ea6; --road:#8a8f7d;
+  --chip:#eef0e4; --chip-on:#4a6b2f; --chip-on-ink:#f2f5e9; --bar:#7d9b57;
+  --map-bg:#e3e7d6; --block:#c9cfb6; --block-edge:#9aa583; --compound:#d98a4b;
+  --park:#9dbb7f; --shadow:0 1px 0 rgba(29,38,24,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12160f; --panel:#1a2015; --panel2:#232b1c; --ink:#e6ead9; --muted:#a3ad93;
+    --line:#39452e; --accent:#9dc06e; --accent2:#e08a4e; --water:#6db3d6; --road:#6d7461;
+    --chip:#20281a; --chip-on:#9dc06e; --chip-on-ink:#16200f; --bar:#9dc06e;
+    --map-bg:#161c11; --block:#2b3522; --block-edge:#4a5a3a; --compound:#e08a4e;
+    --park:#33502a; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(24px,5vw,38px);line-height:1.25;margin:6px 0 8px;letter-spacing:.02em}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:8px 0}
+small,.muted{color:var(--muted)}
+a{color:var(--accent)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;
+  font-size:12.5px;color:var(--muted);background:var(--panel)}
+.lede{font-size:16.5px;max-width:46em}
+.scope{border:1px dashed var(--accent2);border-radius:10px;padding:10px 14px;font-size:14px;background:var(--panel)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:22px;line-height:1.2;color:var(--accent)}
+.kpi span{font-size:13px;color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:var(--shadow)}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--map-bg)}
+canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
+.controls .lbl{font-size:13px;color:var(--muted);margin-right:2px}
+button.chip{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip);color:var(--ink);font-size:14px;cursor:pointer;font-family:inherit}
+button.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on);font-weight:600}
+input[type=range]{min-height:38px;accent-color:var(--accent);width:150px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr} th{white-space:normal}}
+.bar-row{display:grid;grid-template-columns:118px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bar);border-radius:6px}
+.bar-row .val{text-align:right;color:var(--muted)}
+ul{margin:8px 0;padding-left:20px}
+li{margin:5px 0}
+.src{font-size:13.5px}
+.src li{margin:4px 0;word-break:break-all}
+.foot{font-size:13px;color:var(--muted);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="tag">公开地理分析 · 示意建模，非测绘成果</span>
+  <h1>衡水市朝阳花园小区<br>军事地理位置分析</h1>
+  <p class="lede">河北省衡水市桃城区<b>人民西路 1499 号朝阳花园</b>，位于人民路北侧、清平街西侧，
+  隶属中华大街街道，邮编 053010，附近为胜利西路派出所（人民西路怡水公园东侧）。
+  本页借军事地理学的分析框架——地形、交通、水系、气候、建筑肌理——解读这一街区的地理条件，
+  并用可交互的示意地图模型呈现其空间关系。</p>
+  <p class="scope"><b>范围说明：</b>本页只做基于公开资料的地理与通达性分析，地图为方位关系示意
+  （道路走向、街区形态、半径圈均经简化，不代表真实比例与测绘精度）；
+  不包含任何攻击方案、火力部署或人员目标信息。</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>12–30 米</b><span>衡水全市海拔区间，冲积平原</span></div>
+  <div class="kpi"><b>西南→东北</b><span>地势缓倾，滏阳河以西坡降约 1/4000</span></div>
+  <div class="kpi"><b>197 米</b><span>最近公交站「市农牧局博爱体检」（1 路），公开房源标注</span></div>
+  <div class="kpi"><b>约 610 米</b><span>东团马站，清平街与胜利西路交叉口西侧</span></div>
+  <div class="kpi"><b>13.3 ℃ / 496.9 毫米</b><span>年均温 / 年降水，暖温带季风气候</span></div>
+  <div class="kpi"><b>12–23 层</b><span>公开挂牌房源所见楼栋层数区间（电梯房）</span></div>
+</div>
+
+<section aria-label="示意地图建模">
+  <h2>示意地图建模</h2>
+  <p class="muted">2D 平面与 3D 等距两种视角；可开关图层、切换半径圈。3D 视角下拖动地图可旋转方位。
+  小区位于人民西路（南）与胜利西路（北）两条东西向干道之间、清平街以西，
+  西侧邻近怡水公园方向，前进街在更西侧——此方位关系据公开地址与站点信息简化绘制。</p>
+  <div class="controls" role="group" aria-label="视角">
+    <span class="lbl">视角</span>
+    <button class="chip" id="view2d" aria-pressed="true">2D 平面</button>
+    <button class="chip" id="view3d" aria-pressed="false">3D 等距</button>
+    <span class="lbl" style="margin-left:10px">半径圈</span>
+    <button class="chip radius" data-r="0" aria-pressed="false">关</button>
+    <button class="chip radius" data-r="200" aria-pressed="false">200 米</button>
+    <button class="chip radius" data-r="500" aria-pressed="true">500 米</button>
+    <button class="chip radius" data-r="1000" aria-pressed="false">1000 米</button>
+  </div>
+  <div class="controls" role="group" aria-label="图层">
+    <span class="lbl">图层</span>
+    <button class="chip layer" data-layer="roads" aria-pressed="true">道路</button>
+    <button class="chip layer" data-layer="water" aria-pressed="true">水系</button>
+    <button class="chip layer" data-layer="buildings" aria-pressed="true">建筑</button>
+    <button class="chip layer" data-layer="terrain" aria-pressed="true">地势倾向</button>
+    <button class="chip layer" data-layer="labels" aria-pressed="true">标注</button>
+    <label class="lbl" style="margin-left:10px" for="az">方位旋转</label>
+    <input type="range" id="az" min="-60" max="60" value="0" step="1">
+  </div>
+  <div class="mapbox">
+    <canvas id="map" width="1040" height="640" role="img"
+      aria-label="朝阳花园周边示意地图：南为人民西路，北为胜利西路，东为清平街，西为前进街与怡水公园方向，滏阳河在城区东侧与南侧呈弧形环绕"></canvas>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--compound)"></i>朝阳花园（示意范围）</span>
+    <span><i style="background:var(--block)"></i>周边街区建筑（示意）</span>
+    <span><i style="background:var(--park)"></i>公园绿地</span>
+    <span><i style="background:var(--water)"></i>滏阳河（区域水系，位置不按距离绘制）</span>
+    <span>虚线圆 = 以小区为中心的示意半径</span>
+    <span>箭头 = 地势自西南向东北缓倾</span>
+  </div>
+</section>
+
+<section>
+  <h2>一、区位层级：从华北平原到街区</h2>
+  <div class="grid2">
+    <div>
+      <h3>宏观——平原枢纽城市的西城区</h3>
+      <p>衡水地处河北省东南部、华北平原中部，界于东经 115°10′–116°34′、北纬 37°03′–38°23′，
+      北距北京约 250 公里，西距石家庄约 110 公里。京九铁路南北贯穿、石德铁路东西横贯，
+      与大广、石黄（黄石）、衡德等高速公路在此交汇，素有「黄金十字交叉」之称，
+      是冀中南重要的陆路交通节点。朝阳花园所在的桃城区西部，正处在这一枢纽城市主城区的西向拓展带上。</p>
+      <h3>中观——人民路走廊</h3>
+      <p>人民路是桃城区东西向主干道，小区临人民西路北侧而居；北侧平行的是胜利西路，
+      两条干道构成街区的南北双通道。东侧清平街南北向接通两条干道，
+      西侧前进街、宝云街一带连接怡水公园（人民路与宝云街交叉口，占地约 431 亩）。
+      街区被规则的方格路网切分，是典型的平原城市棋盘式肌理。</p>
+    </div>
+    <div>
+      <h3>微观——临街高层居住组团</h3>
+      <p>公开挂牌信息显示，小区为电梯商品房，楼栋层数见 12 层、18 层、23 层等多种，
+      户型南北通透，沿街一层有门店（如 1 幢临街门店的公开登记地址）。
+      高层组团在平坦地形上形成街区内最显著的竖向体量，
+      其高度远超周边地形起伏——在这一带，「制高点」由建筑而非地貌决定。</p>
+      <h3>行政与公共服务锚点</h3>
+      <ul>
+        <li>街道：中华大街街道</li>
+        <li>附近派出所：胜利西路派出所（人民西路怡水公园东侧）</li>
+        <li>教育：前进街小学站约 680 米（前进南大街辅路与胜利西路交叉口西侧）</li>
+        <li>公交：1 路、6 路、14 路、15 路、20 路等线路站点在 200–700 米内</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>二、地形与通视</h2>
+  <p>衡水全境为河北冲积平原，海拔仅 12–30 米，地势自西南向东北缓慢倾斜：
+  滏阳河以东地面坡降 1/8000–1/10000，以西约 1/4000。平原内部的微地貌以缓岗
+  （古河道自然堤，高出周边 1–3.5 米）、微斜平地与低洼地交错为主，
+  局部高差多在 0.3–0.5 米量级。对朝阳花园所在街区而言，这意味着：</p>
+  <ul>
+    <li><b>无天然制高点与遮蔽地形。</b>视线通达性完全由建筑高度与街道走向决定；
+    高层住宅的屋面与高层住户是街区内实际的瞭望层位，地面通视则被楼栋与行道树切割成街道走廊。</li>
+    <li><b>机动不受地形约束、受路网约束。</b>平坦地面使任何方向的地面移动在地形上都可行，
+    真正的摩擦来自方格路网的交叉口密度、临街商业与居住组团的围合界面。</li>
+    <li><b>排水方向明确但坡度极小。</b>地势向东北缓倾，雨水总体向东北排泄；
+    坡降小意味着强降雨时地表径流慢，低洼路段易积水——这是平原城市街区最实际的「地形风险」。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>三、交通通达性</h2>
+  <table>
+    <tr><th>通道</th><th>与小区关系</th><th>通达性判读</th></tr>
+    <tr><td>人民西路</td><td>南临，门牌所在路</td><td>东西向主干道，向东接老城核心与中华大街，向西通开发区；1 路公交沿线，站点约 197 米</td></tr>
+    <tr><td>胜利西路</td><td>北侧平行干道</td><td>与人民路构成双通道冗余；东团马站（6/14/15/20 路）约 610 米</td></tr>
+    <tr><td>清平街</td><td>东侧南北向</td><td>短距离接通南北两条干道，街区东向出入口</td></tr>
+    <tr><td>前进街 / 宝云街</td><td>西侧南北向</td><td>通向怡水公园与西部片区；前进街小学站约 680 米</td></tr>
+    <tr><td>铁路与高速（城市级）</td><td>衡水站、衡水北站及高速环线</td><td>京九、石德、邯黄铁路与大广、衡德等高速使衡水成为区域枢纽，街区经干道可快速接入</td></tr>
+  </table>
+  <p>综合看，该街区属于<b>高通达、低地形摩擦</b>类型：四个方向均有干道或次干道衔接，
+  公交站点密度高；唯一的通达性短板是高峰时段主干道的潮汐拥堵，
+  以及居住组团内部道路对外部车辆的天然过滤（围合式小区界面）。</p>
+</section>
+
+<section>
+  <h2>四、水系与洪涝背景</h2>
+  <p>衡水属海河水系，境内较大河流有滏阳河、滹沱河、滏阳新河、清凉江等 9 条。
+  与主城区关系最密切的是<b>滏阳河</b>：其市区段自西南向东北贯穿市区，
+  在主城区外围拐出一个大弯，形似字母「G」，主城区恰位于弯道内侧——
+  朝阳花园所在的西部城区即处于这一河弯的怀抱之中，河道构成城区东、南方向的天然水系边界。
+  市域南部的<b>衡水湖</b>（蓄水面积约 75 平方公里，为华北平原上仅次于白洋淀的自然洼淀）
+  则是区域尺度的蓄滞洪空间。</p>
+  <p>对本街区的实际含义有三层：其一，日常供水与景观水体（怡水公园湖面）充足；
+  其二，平原低洼 + 夏季降水集中的组合，使内涝而非河洪成为街区尺度的主要水风险，
+  历史上滏阳河流域的泛滥与改道正是本地缓岗—洼地微地貌的成因；
+  其三，河弯环抱使城区向东、向南的地面扩张受河道与桥梁节点约束，
+  西向与北向则是城市生长的自然方向——朝阳花园正位于西向生长带上。</p>
+</section>
+
+<section>
+  <h2>五、气候的地理影响</h2>
+  <p>衡水属暖温带半湿润季风气候（亦有资料称温暖半干旱型大陆季风气候）：
+  年均温约 13.3 ℃，年降水约 496.9 毫米，四季分明、冷暖干湿差异大。
+  夏季受太平洋副高边缘偏南气流影响，潮湿闷热、降水集中，暴雨内涝与高温是主要不利因素；
+  冬季受西北季风控制，干冷少雪，西北风使建筑西北立面与街道风口的风寒效应明显；
+  春季干旱多风、增温快，秋季多秋高气爽。季风的季节性反转意味着
+  街区的通风、采光与排水设计都要同时应对「夏涝」与「冬风」两个极端，
+  小区南北通透的户型与南北向楼栋排布正是对这一气候的典型回应。</p>
+</section>
+
+<section>
+  <h2>六、综合评估</h2>
+  <p class="muted">以下为基于公开地理信息的定性判读（满格为该项特征最显著），非量化测评。</p>
+  <div class="bar-row"><span>道路通达性</span><div class="bar"><i style="width:85%"></i></div><span class="val">高</span></div>
+  <div class="bar-row"><span>地形遮蔽</span><div class="bar"><i style="width:12%"></i></div><span class="val">极低</span></div>
+  <div class="bar-row"><span>建筑竖向优势</span><div class="bar"><i style="width:78%"></i></div><span class="val">显著</span></div>
+  <div class="bar-row"><span>地面通视</span><div class="bar"><i style="width:35%"></i></div><span class="val">受楼栋切割</span></div>
+  <div class="bar-row"><span>内涝敏感性</span><div class="bar"><i style="width:58%"></i></div><span class="val">中等</span></div>
+  <div class="bar-row"><span>水系亲近度</span><div class="bar"><i style="width:62%"></i></div><span class="val">河弯环抱</span></div>
+  <div class="bar-row"><span>区域枢纽接入</span><div class="bar"><i style="width:80%"></i></div><span class="val">强</span></div>
+  <p><b>一句话结论：</b>朝阳花园是一个典型的华北平原枢纽城市西城高层居住组团——
+  地形本身几乎不提供任何遮蔽或阻碍，地理性格由「方格路网的双干道夹持、
+  滏阳河弯的环抱、高层建筑构成的竖向体量、季风气候的夏涝冬风」四者共同定义。
+  在军事地理学的一般框架里，这类街区的关键变量从来不是地貌，而是路网结构与建筑肌理。</p>
+</section>
+
+<section>
+  <h2>资料来源与局限</h2>
+  <ul class="src">
+    <li>地址与行政归属：<a href="https://www.youbianku.com/%E6%B2%B3%E5%8C%97%E7%9C%81%E8%A1%A1%E6%B0%B4%E5%B8%82%E6%A1%83%E5%9F%8E%E5%8C%BA%E4%BA%BA%E6%B0%91%E8%A5%BF%E8%B7%AF1499%E5%8F%B7%E6%9C%9D%E9%98%B3%E8%8A%B1%E5%9B%AD" target="_blank" rel="noopener">邮编库·人民西路1499号朝阳花园</a>（邮编、中华大街街道、胜利西路派出所）</li>
+    <li>小区位置表述与站点距离：<a href="https://m.xflapp.com/ershoufang/bj-7644402629242798099.html" target="_blank" rel="noopener">幸福里·朝阳花园房源页</a>（197 米 / 约 610 米 / 约 680 米站点标注、楼层信息）</li>
+    <li>地形、水系、气候：<a href="https://zh.wikipedia.org/wiki/%E8%A1%A1%E6%B0%B4" target="_blank" rel="noopener">维基百科·衡水市</a></li>
+    <li>交通枢纽格局：<a href="http://wuqiang.gov.cn/art/2022/6/6/art_10441_419759.html" target="_blank" rel="noopener">衡水市综合交通运输体系发展「十四五」规划</a></li>
+    <li>怡水园与滏阳河市区段：<a href="https://m.zydtrip.net/hstaocheng/" target="_blank" rel="noopener">桃城区景点介绍</a></li>
+  </ul>
+  <p class="muted">局限：未取得该小区的可信公开坐标与测绘资料，故地图为方位关系示意模型，
+  楼栋位置、街区形态、半径圈比例均为简化表达；站点距离引自公开房源标注，未经实地核验。
+  如需精确位置，请以官方地图与实地为准。</p>
+</section>
+
+<p class="foot">朝阳花园军事地理分析 · 公开资料整理 · 示意建模非测绘 · 2026-12-27</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('map'),ctx=cv.getContext('2d');
+var W=1040,H=640;
+var state={view:'2d',radius:500,az:0,layers:{roads:true,water:true,buildings:true,terrain:true,labels:true}};
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+var dark=window.matchMedia('(prefers-color-scheme: dark)');
+
+/* deterministic pseudo-random */
+function rng(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+
+/* world coords: x east, y south, units ~ metres schematic, origin at compound centre */
+var blocks=[]; /* {x,y,w,d,h,kind} kind: compound|city|park */
+(function build(){
+  var r=rng(20261227);
+  /* compound: rows of slabs */
+  var floors=[18,23,18,12,18,23,12,18];
+  for(var i=0;i<8;i++){
+    var col=i%4,row=Math.floor(i/4);
+    blocks.push({x:-150+col*82,y:-95+row*105,w:58,d:26,h:floors[i]*3.1,kind:'compound'});
+  }
+  /* surrounding city blocks, avoiding road corridors */
+  for(var gx=-5;gx<=5;gx++)for(var gy=-4;gy<=4;gy++){
+    var cx=gx*118+(r()-0.5)*30, cy=gy*104+(r()-0.5)*24;
+    if(Math.abs(cx)<215&&cy>-175&&cy<55)continue;          /* compound plot */
+    if(Math.abs(cy-95)<42)continue;                          /* Renmin Rd */
+    if(Math.abs(cy+205)<40)continue;                         /* Shengli Rd */
+    if(Math.abs(cx-268)<40)continue;                         /* Qingping St */
+    if(Math.abs(cx+330)<40)continue;                         /* Qianjin St */
+    if(cx<-400&&cy>-120&&cy<80)continue;                     /* park */
+    if(cx>520&&cy>120)continue;                               /* river bend */
+    var n=1+Math.floor(r()*3);
+    for(var k=0;k<n;k++){
+      blocks.push({x:cx+(r()-0.5)*56,y:cy+(r()-0.5)*44,
+        w:26+r()*38,d:18+r()*26,h:9+r()*46,kind:'city'});
+    }
+  }
+})();
+
+var roads=[
+  {pts:[[-640,95],[640,95]],w:34,name:'人民西路',lx:120,ly:118},
+  {pts:[[-640,-205],[640,-205]],w:30,name:'胜利西路',lx:-60,ly:-228},
+  {pts:[[268,-420],[268,420]],w:24,name:'清平街',lx:284,ly:-60,vert:true},
+  {pts:[[-330,-420],[-330,420]],w:26,name:'前进街',lx:-316,ly:190,vert:true},
+  {pts:[[-470,-420],[-470,420]],w:20,name:'宝云街',lx:-456,ly:-300,vert:true}
+];
+var labels=[
+  {t:'朝阳花园',x:-8,y:-150,big:true},
+  {t:'怡水公园方向',x:-520,y:150},
+  {t:'东团马站 ≈610m',x:268,y:-252},
+  {t:'市农牧局博爱体检站 ≈197m',x:150,y:150},
+  {t:'前进街小学站 ≈680m',x:-330,y:-252},
+  {t:'滏阳河（区域水系·位置不按距离）',x:470,y:345}
+];
+
+function project(x,y,z){
+  if(state.view==='2d'){
+    var s=0.78;
+    return [W/2+x*s, H/2+40+y*s-(z||0)*0];
+  }
+  var a=state.az*Math.PI/180;
+  var rx=x*Math.cos(a)-y*Math.sin(a), ry=x*Math.sin(a)+y*Math.cos(a);
+  var s=0.62;
+  return [W/2+rx*s, H/2+120+ry*s*0.5-(z||0)*s*1.15];
+}
+function poly(pts,fill,stroke){
+  ctx.beginPath();
+  pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+}
+function shade(hex,f){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.min(255,Math.max(0,Math.round(((n>>16)&255)*f))),
+      g=Math.min(255,Math.max(0,Math.round(((n>>8)&255)*f))),
+      b=Math.min(255,Math.max(0,Math.round((n&255)*f)));
+  return 'rgb('+r+','+g+','+b+')';
+}
+
+function draw(){
+  var C={bg:cssVar('--map-bg'),block:cssVar('--block'),edge:cssVar('--block-edge'),
+    comp:cssVar('--compound'),park:cssVar('--park'),water:cssVar('--water'),
+    road:cssVar('--road'),ink:cssVar('--ink'),muted:cssVar('--muted'),
+    accent:cssVar('--accent'),accent2:cssVar('--accent2'),line:cssVar('--line')};
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+
+  /* grid */
+  ctx.strokeStyle=C.line;ctx.globalAlpha=0.35;ctx.lineWidth=1;
+  for(var gx=-600;gx<=600;gx+=100){
+    var a=project(gx,-420,0),b=project(gx,420,0);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  }
+  for(var gy=-400;gy<=400;gy+=100){
+    var c=project(-640,gy,0),d=project(640,gy,0);
+    ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  /* terrain tendency arrow SW->NE */
+  if(state.layers.terrain){
+    var p1=project(-560,330,0),p2=project(560,-330,0);
+    ctx.strokeStyle=C.accent;ctx.globalAlpha=0.4;ctx.lineWidth=3;
+    ctx.setLineDash([10,8]);
+    ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+    var ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);
+    ctx.fillStyle=C.accent;
+    ctx.beginPath();
+    ctx.moveTo(p2[0],p2[1]);
+    ctx.lineTo(p2[0]-18*Math.cos(ang-0.42),p2[1]-18*Math.sin(ang-0.42));
+    ctx.lineTo(p2[0]-18*Math.cos(ang+0.42),p2[1]-18*Math.sin(ang+0.42));
+    ctx.closePath();ctx.fill();
+    if(state.layers.labels){
+      ctx.fillStyle=C.accent;ctx.font='600 15px sans-serif';ctx.textAlign='left';
+      var lp=project(-545,300,0);
+      ctx.fillText('地势西南高 → 东北低（坡降约1/4000）',lp[0],lp[1]);
+    }
+  }
+
+  /* park */
+  poly([project(-640,-110,0),project(-405,-110,0),project(-405,70,0),project(-640,70,0)],C.park,null);
+
+  /* river: arc east + south */
+  if(state.layers.water){
+    ctx.strokeStyle=C.water;ctx.lineCap='round';
+    ctx.globalAlpha=0.85;ctx.lineWidth=state.view==='2d'?30:20;
+    ctx.beginPath();
+    var rp=[[655,-420],[675,-180],[665,60],[600,300],[420,430],[80,480],[-300,500]];
+    rp.forEach(function(p,i){var q=project(p[0],p[1],0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
+    ctx.stroke();ctx.globalAlpha=1;
+  }
+
+  /* radius circle */
+  if(state.radius>0){
+    ctx.strokeStyle=C.accent2;ctx.lineWidth=2;ctx.setLineDash([8,6]);
+    ctx.beginPath();
+    for(var t=0;t<=64;t++){
+      var th=t/64*Math.PI*2;
+      var q=project(Math.cos(th)*state.radius,Math.sin(th)*state.radius-20,0);
+      t?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);
+    }
+    ctx.stroke();ctx.setLineDash([]);
+    if(state.layers.labels){
+      var rp2=project(state.radius*0.72,-20-state.radius*0.72,0);
+      ctx.fillStyle=C.accent2;ctx.font='600 15px sans-serif';ctx.textAlign='left';
+      ctx.fillText('半径 '+state.radius+' 米（示意）',rp2[0]+6,rp2[1]);
+    }
+  }
+
+  /* roads */
+  if(state.layers.roads){
+    roads.forEach(function(rd){
+      ctx.strokeStyle=C.road;ctx.lineCap='round';
+      ctx.lineWidth=rd.w*(state.view==='2d'?0.78:0.55);
+      ctx.beginPath();
+      rd.pts.forEach(function(p,i){var q=project(p[0],p[1],0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
+      ctx.stroke();
+      ctx.strokeStyle=C.bg;ctx.lineWidth=2;ctx.setLineDash([14,12]);
+      ctx.beginPath();
+      rd.pts.forEach(function(p,i){var q=project(p[0],p[1],0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
+      ctx.stroke();ctx.setLineDash([]);
+    });
+  }
+
+  /* compound plot outline */
+  poly([project(-205,-165,0),project(215,-165,0),project(215,58,0),project(-205,58,0)],
+    null,C.accent2);
+  ctx.strokeStyle=C.accent2;ctx.lineWidth=2;ctx.setLineDash([6,5]);
+  ctx.beginPath();
+  [[-205,-165],[215,-165],[215,58],[-205,58],[-205,-165]].forEach(function(p,i){
+    var q=project(p[0],p[1],0);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
+  ctx.stroke();ctx.setLineDash([]);
+
+  /* buildings sorted back-to-front for 3d */
+  if(state.layers.buildings){
+    var sorted=blocks.slice().sort(function(a,b){
+      return state.view==='3d' ? (a.y-b.y) : (a.h-b.h);
+    });
+    sorted.forEach(function(b){
+      var base=b.kind==='compound'?C.comp:C.block;
+      var x0=b.x-b.w/2,x1=b.x+b.w/2,y0=b.y-b.d/2,y1=b.y+b.d/2;
+      if(state.view==='2d'){
+        poly([project(x0,y0,0),project(x1,y0,0),project(x1,y1,0),project(x0,y1,0)],
+          base,C.edge);
+      }else{
+        poly([project(x0,y1,0),project(x1,y1,0),project(x1,y1,b.h),project(x0,y1,b.h)],
+          shade(base,dark.matches?0.75:0.72),null);
+        poly([project(x1,y0,0),project(x1,y1,0),project(x1,y1,b.h),project(x1,y0,b.h)],
+          shade(base,dark.matches?0.55:0.55),null);
+        poly([project(x0,y0,b.h),project(x1,y0,b.h),project(x1,y1,b.h),project(x0,y1,b.h)],
+          shade(base,dark.matches?1.15:1.08),C.edge);
+      }
+    });
+  }
+
+  /* centre marker */
+  var cm=project(0,-20,state.view==='3d'?86:0);
+  ctx.fillStyle=C.accent2;
+  ctx.beginPath();ctx.arc(cm[0],cm[1],7,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=C.bg;ctx.lineWidth=2.5;ctx.stroke();
+
+  /* labels */
+  if(state.layers.labels){
+    ctx.textAlign='center';
+    roads.forEach(function(rd){
+      if(!state.layers.roads)return;
+      var q=project(rd.lx,rd.ly,0);
+      ctx.save();ctx.translate(q[0],q[1]);
+      if(rd.vert)ctx.rotate(-Math.PI/2);
+      ctx.font='600 16px sans-serif';ctx.fillStyle=C.ink;
+      ctx.fillText(rd.name,0,0);ctx.restore();
+    });
+    labels.forEach(function(l){
+      var q=project(l.x,l.y,0);
+      ctx.font=(l.big?'700 21px':'600 14.5px')+' sans-serif';
+      ctx.fillStyle=l.big?C.accent2:C.ink;
+      ctx.fillText(l.t,q[0],q[1]);
+    });
+  }
+
+  /* compass */
+  var cx=W-58,cy=62;
+  ctx.strokeStyle=C.muted;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(cx,cy,30,0,Math.PI*2);ctx.stroke();
+  var na=state.view==='3d'?-state.az*Math.PI/180:0;
+  ctx.fillStyle=C.accent2;
+  ctx.beginPath();
+  ctx.moveTo(cx+22*Math.sin(na),cy-22*Math.cos(na));
+  ctx.lineTo(cx-7*Math.cos(na),cy-7*Math.sin(na));
+  ctx.lineTo(cx+7*Math.cos(na),cy+7*Math.sin(na));
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle=C.ink;ctx.font='700 16px sans-serif';ctx.textAlign='center';
+  ctx.fillText('北',cx+36*Math.sin(na),cy-36*Math.cos(na)+6);
+
+  /* scale note */
+  ctx.fillStyle=C.muted;ctx.font='13px sans-serif';ctx.textAlign='left';
+  ctx.fillText('示意模型 · 非测绘 · 方位关系经简化',16,H-16);
+}
+
+/* controls */
+function press(el,on){el.setAttribute('aria-pressed',on?'true':'false');}
+var v2=document.getElementById('view2d'),v3=document.getElementById('view3d');
+v2.onclick=function(){state.view='2d';press(v2,true);press(v3,false);draw();};
+v3.onclick=function(){state.view='3d';press(v3,true);press(v2,false);draw();};
+document.querySelectorAll('.radius').forEach(function(b){
+  b.onclick=function(){
+    state.radius=parseInt(b.dataset.r,10);
+    document.querySelectorAll('.radius').forEach(function(x){press(x,x===b);});
+    draw();
+  };
+});
+document.querySelectorAll('.layer').forEach(function(b){
+  b.onclick=function(){
+    var k=b.dataset.layer;
+    state.layers[k]=!state.layers[k];
+    press(b,state.layers[k]);draw();
+  };
+});
+var az=document.getElementById('az');
+az.addEventListener('input',function(){
+  state.az=parseInt(az.value,10);
+  if(state.view!=='3d'){state.view='3d';press(v3,true);press(v2,false);}
+  draw();
+});
+/* drag rotate in 3d */
+var drag=null;
+cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,az:state.az};});
+window.addEventListener('pointermove',function(e){
+  if(!drag||state.view!=='3d')return;
+  state.az=Math.max(-60,Math.min(60,drag.az+(e.clientX-drag.x)*0.25));
+  az.value=Math.round(state.az);draw();
+});
+window.addEventListener('pointerup',function(){drag=null;});
+if(dark.addEventListener)dark.addEventListener('change',draw);
+draw();
+})();
+</script>
+</body>
+</html>
