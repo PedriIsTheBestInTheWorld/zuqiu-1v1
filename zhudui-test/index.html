@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>命中注定主队测试</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f7; --bg2:#dde6f2; --card:#ffffff; --card2:#f4f7fc;
+    --ink:#101a2e; --muted:#5b6a84; --line:#d3dcee;
+    --gold:#b8860b; --gold-bright:#e8b93c; --navy:#0d1b33;
+    --accent:#c8102e; --shadow:0 18px 44px rgba(13,27,51,.14);
+    --btn-ink:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070f1f; --bg2:#0c1830; --card:#101e38; --card2:#0c1830;
+      --ink:#eef3fc; --muted:#9db0cc; --line:#24365a;
+      --gold:#e8b93c; --gold-bright:#f5cd5e; --navy:#eef3fc;
+      --accent:#ff4d67; --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(232,185,60,.22), transparent 60%),
+      radial-gradient(800px 520px at -10% 20%, rgba(0,77,152,.20), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 56px}
+  .display{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC",sans-serif;font-weight:400;letter-spacing:.02em}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
+
+  /* ---------- intro ---------- */
+  .hero{text-align:center;padding:26px 6px 8px}
+  .hero .stars{color:var(--gold);font-size:15px;letter-spacing:.55em;margin-bottom:10px}
+  .hero h1{margin:0;font-size:clamp(40px,10.5vw,64px);line-height:1.12;color:var(--navy)}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p.lede{margin:14px auto 0;max-width:540px;color:var(--muted);font-size:16px;line-height:1.75}
+  .hero p.lede b{color:var(--ink)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 6px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+  .step .n{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:26px;color:var(--gold);line-height:1}
+  .step .t{font-weight:900;font-size:15px;margin-top:6px}
+  .step .d{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:4px}
+  .clubs-title{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.3em;margin:26px 0 12px}
+  .clubs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:520px){.clubs{grid-template-columns:repeat(3,1fr)}}
+  .club-chip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px;text-align:center}
+  .club-chip .nm{font-weight:700;font-size:14px;margin-top:8px}
+  .club-chip .el{color:var(--muted);font-size:11.5px;margin-top:2px}
+
+  /* shield badge (colour-block, not the real crest) */
+  .shield{
+    width:52px;height:60px;margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center;
+    clip-path:polygon(50% 0,100% 8%,100% 55%,50% 100%,0 55%,0 8%);
+    color:#fff;font-family:"ZCOOL QingKe HuangYou",sans-serif;
+  }
+  .shield span{white-space:nowrap;font-size:17px;text-shadow:0 1px 4px rgba(0,0,0,.55);padding-bottom:8px;letter-spacing:.04em}
+  .shield.big{width:118px;height:136px}
+  .shield.big span{font-size:40px;padding-bottom:18px}
+  .shield.mid{width:64px;height:74px}
+  .shield.mid span{font-size:21px;padding-bottom:10px}
+
+  .cta{
+    display:block;width:100%;margin:26px 0 0;border:0;border-radius:18px;padding:19px 20px;
+    background:linear-gradient(135deg,#c8102e,#8f0a22);color:#fff;font-size:20px;font-weight:900;letter-spacing:.14em;
+    box-shadow:0 14px 30px rgba(200,16,46,.35);min-height:64px;
+  }
+  .cta:active{transform:translateY(1px)}
+  .cta.gold{background:linear-gradient(135deg,#e8b93c,#b8860b);color:#231a02;box-shadow:0 14px 30px rgba(184,134,11,.35)}
+  .fineprint{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7;margin:16px 8px 0}
+
+  /* ---------- flow ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 18px;margin-top:18px}
+  .progress-row{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .back-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;min-width:44px;min-height:44px;font-size:17px;padding:0 12px}
+  .progress-track{flex:1;height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+  .progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold-bright),var(--accent));transition:width .35s ease}
+  .progress-label{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+  .q-tag{display:inline-block;margin-top:14px;padding:4px 12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--gold);font-size:12.5px;font-weight:900;letter-spacing:.18em}
+  .q-title{font-size:clamp(22px,5.6vw,29px);font-weight:900;line-height:1.4;margin:12px 0 4px}
+  .q-sub{color:var(--muted);font-size:14.5px;line-height:1.65;margin:0 0 16px}
+  .options{display:grid;gap:11px}
+  .opt{
+    text-align:left;border:2px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:16px;padding:15px 16px;min-height:64px;width:100%;
+    display:flex;gap:13px;align-items:center;transition:border-color .15s,background .15s,transform .1s;
+  }
+  .opt:active{transform:scale(.99)}
+  .opt .letter{
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--line);font-weight:900;color:var(--gold);font-size:15px;
+  }
+  .opt .ot{font-weight:700;font-size:16.5px;line-height:1.45}
+  .opt .od{color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:2px}
+  .opt.picked{border-color:var(--gold-bright);background:linear-gradient(135deg,rgba(232,185,60,.18),rgba(200,16,46,.10))}
+  .opt.picked .letter{background:var(--gold-bright);color:#231a02;border-color:transparent}
+
+  label.field{display:block;font-weight:900;font-size:15px;margin:18px 0 8px}
+  label.field .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input[type="date"],input[type="text"]{
+    width:100%;min-height:56px;border:2px solid var(--line);border-radius:14px;background:var(--card2);
+    color:var(--ink);font-size:17px;padding:10px 14px;font-family:inherit;
+  }
+  .shichen{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media (max-width:460px){.shichen{grid-template-columns:repeat(3,1fr)}}
+  .sc-btn{border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:14px;padding:10px 2px;min-height:58px}
+  .sc-btn .a{display:block;font-weight:900;font-size:16px}
+  .sc-btn .b{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .sc-btn.picked{border-color:var(--gold-bright);background:linear-gradient(135deg,rgba(232,185,60,.20),rgba(200,16,46,.10))}
+  .err{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(200,16,46,.10);border:1px solid rgba(200,16,46,.4);color:var(--accent);font-size:14px;font-weight:700}
+  .err.show{display:block}
+
+  /* ---------- calculating ---------- */
+  .calc{text-align:center;padding:54px 10px}
+  .calc .wheel{display:flex;justify-content:center;gap:10px;margin-bottom:22px}
+  .calc .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;animation:bob 1s ease-in-out infinite}
+  .calc .dot:nth-child(2){animation-delay:.12s}.calc .dot:nth-child(3){animation-delay:.24s}
+  .calc .dot:nth-child(4){animation-delay:.36s}.calc .dot:nth-child(5){animation-delay:.48s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .calc h2{margin:0;font-size:28px}
+  .calc p{color:var(--muted);line-height:1.7;margin:10px 0 0}
+  @media (prefers-reduced-motion:reduce){.calc .dot{animation:none}.progress-fill{transition:none}}
+
+  /* ---------- result ---------- */
+  .result-hero{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-top:18px;color:#fff;position:relative}
+  .result-hero .inner{padding:30px 20px 26px;text-align:center;position:relative;z-index:1}
+  .result-hero .kicker{letter-spacing:.42em;font-size:13px;font-weight:900;opacity:.92}
+  .result-hero .shield{margin:18px auto 6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+  .result-hero h2{margin:8px 0 2px;font-size:clamp(44px,12vw,66px);line-height:1.1;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+  .result-hero .en{font-size:16px;letter-spacing:.24em;font-weight:700;opacity:.95;text-transform:uppercase}
+  .result-hero .meta{margin-top:12px;font-size:14.5px;opacity:.95;line-height:1.7}
+  .result-hero .motto{margin:16px auto 0;max-width:480px;font-size:16.5px;font-weight:700;line-height:1.7;
+    background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px 16px}
+  .result-hero.dark{color:#231a02}
+  .result-hero.dark .motto{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.22)}
+  .result-hero.dark h2{text-shadow:none}
+  .match-badge{display:inline-flex;align-items:baseline;gap:6px;margin-top:18px;background:#fff;color:#101a2e;
+    border-radius:99px;padding:9px 20px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+  .match-badge .pct{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:30px;color:#c8102e;line-height:1}
+  .match-badge .lbl{font-size:13.5px;letter-spacing:.14em}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px 18px;margin-top:16px}
+  .card h3{margin:0 0 6px;font-size:20px;font-weight:900;display:flex;align-items:center;gap:9px}
+  .card h3 .bar{width:6px;height:22px;border-radius:3px;background:linear-gradient(180deg,var(--gold-bright),var(--accent));flex:0 0 auto}
+  .card p{line-height:1.85;font-size:15.5px;margin:10px 0 0}
+  .card p.muted{color:var(--muted);font-size:14px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tag{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:13.5px}
+  .reasons{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+  .reasons li{display:flex;gap:12px;line-height:1.75;font-size:15.5px}
+  .reasons .ic{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,rgba(232,185,60,.28),rgba(200,16,46,.16));font-size:16px}
+  .reasons b{color:var(--gold)}
+
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+  .pillar{background:var(--card2);border:1px solid var(--line);border-radius:14px;text-align:center;padding:12px 2px}
+  .pillar .pl{color:var(--muted);font-size:12px;letter-spacing:.2em}
+  .pillar .gz{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:27px;line-height:1.25;margin-top:4px}
+  .pillar .pe{color:var(--gold);font-size:12.5px;font-weight:700}
+  .wuxing{margin-top:16px;display:grid;gap:9px}
+  .wx-row{display:grid;grid-template-columns:34px 1fr 30px;align-items:center;gap:10px;font-size:14px}
+  .wx-row .wx-name{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .wx-track{height:13px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+  .wx-fill{height:100%;border-radius:99px}
+  .wx-row .cnt{color:var(--muted);font-weight:700;text-align:right}
+  .wx-note{margin-top:14px;padding:13px 15px;border-radius:14px;background:var(--card2);border:1px dashed var(--gold);line-height:1.8;font-size:15px}
+
+  .dim{margin-top:14px;display:grid;gap:14px}
+  .dim-row .dim-head{display:flex;justify-content:space-between;font-size:14.5px;font-weight:700;margin-bottom:6px}
+  .dim-row .dim-head .v{color:var(--gold);font-weight:900}
+  .dim-track{height:14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+  .dim-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold-bright),var(--accent))}
+
+  .second{display:flex;gap:16px;align-items:center}
+  .second .info{flex:1;min-width:0}
+  .second .nm{font-size:23px;font-weight:900}
+  .second .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .second p{margin-top:8px;font-size:14.5px}
+  .rank{margin-top:14px;display:grid;gap:10px}
+  .rank-row{display:grid;grid-template-columns:26px 86px 1fr 44px;align-items:center;gap:10px;font-size:14.5px}
+  .rank-row .no{font-family:"ZCOOL QingKe HuangYou",sans-serif;font-size:19px;color:var(--gold);text-align:center}
+  .rank-row .rn{font-weight:700;white-space:nowrap}
+  .rank-track{height:12px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+  .rank-fill{height:100%;border-radius:99px}
+  .rank-row .rv{color:var(--muted);font-weight:700;text-align:right;font-size:13px}
+
+  .lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:center}
+  .lucky .cell{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 6px}
+  .lucky .k{color:var(--muted);font-size:12px;letter-spacing:.18em}
+  .lucky .v{font-weight:900;font-size:17px;margin-top:5px;line-height:1.4}
+  .swatch{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+
+  .actions{display:grid;gap:11px;margin-top:20px}
+  .btn{border-radius:16px;min-height:58px;font-size:17px;font-weight:900;letter-spacing:.1em;padding:14px 18px;width:100%}
+  .btn.primary{border:0;background:linear-gradient(135deg,#c8102e,#8f0a22);color:#fff;box-shadow:0 12px 26px rgba(200,16,46,.32)}
+  .btn.ghost{border:2px solid var(--line);background:var(--card);color:var(--ink)}
+  .toast{display:none;text-align:center;margin-top:12px;color:var(--gold);font-weight:900;font-size:14.5px}
+  .toast.show{display:block}
+  .hidden{display:none !important}
+  @media (min-width:700px){
+    .panel,.card{padding:28px 30px}
+    .options{grid-template-columns:1fr 1fr}
+    .opt{align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="screen-intro">
+    <div class="hero">
+      <div class="stars">★ ★ ★</div>
+      <h1 class="display">命中注定的<br><span class="hl">主队</span>是哪一支？</h1>
+      <p class="lede">有人因为一个进球入坑，有人因为一座城市动心。这一次，换<b>生辰八字</b>和<b>你的性格</b>来选——
+      12 支欧洲豪门里，究竟哪一支在等你？</p>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="n">壹</div><div class="t">生辰八字</div><div class="d">生日 + 出生时辰<br>推四柱、看五行</div></div>
+      <div class="step"><div class="n">贰</div><div class="t">性格底色</div><div class="d">6 道题<br>看你是哪种人</div></div>
+      <div class="step"><div class="n">叁</div><div class="t">喜好品味</div><div class="d">城市·颜色·打法<br>人生观一起算</div></div>
+    </div>
+
+    <div class="clubs-title">候 选 豪 门 · 12 支</div>
+    <div class="clubs" id="club-grid"></div>
+
+    <button class="cta" id="btn-start" type="button">开 始 测 算</button>
+    <p class="fineprint">约 2 分钟 · 12 道题<br>娱乐向测试：八字为简化娱乐算法（四柱排盘 + 五行计数），非专业命理，结果图一乐。</p>
+  </section>
+
+  <!-- ============ BIRTH ============ -->
+  <section id="screen-birth" class="hidden">
+    <div class="panel">
+      <div class="progress-row">
+        <button class="back-btn" id="birth-back" type="button" aria-label="返回">←</button>
+        <div class="progress-track"><div class="progress-fill" style="width:6%"></div></div>
+        <div class="progress-label">生辰</div>
+      </div>
+      <span class="q-tag">第 壹 关 · 生辰八字</span>
+      <h2 class="q-title">你是哪一天、哪个时辰来到这个世界的？</h2>
+      <p class="q-sub">用它排四柱、数五行：你命里缺什么、旺什么，哪支球队的「气」正好补你、懂你。</p>
+
+      <label class="field" for="birth-date">出生日期</label>
+      <input type="date" id="birth-date" min="1940-01-01">
+
+      <label class="field">出生时辰 <span class="hint">（记不清就选「不知道」）</span></label>
+      <div class="shichen" id="shichen-grid"></div>
+
+      <label class="field" for="nickname">你的称呼 <span class="hint">（选填，会写在结果上）</span></label>
+      <input type="text" id="nickname" maxlength="12" placeholder="比如：小徐" autocomplete="off">
+
+      <div class="err" id="birth-err">先选一下出生日期，八字才排得出来。</div>
+      <button class="cta gold" id="btn-birth-next" type="button">排 盘 · 进 入 性 格 题</button>
+    </div>
+  </section>
+
+  <!-- ============ QUESTIONS ============ -->
+  <section id="screen-quiz" class="hidden">
+    <div class="panel">
+      <div class="progress-row">
+        <button class="back-btn" id="quiz-back" type="button" aria-label="上一题">←</button>
+        <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
+        <div class="progress-label" id="quiz-counter">1 / 12</div>
+      </div>
+      <span class="q-tag" id="quiz-tag">第 贰 关 · 性格底色</span>
+      <h2 class="q-title" id="quiz-title" aria-live="polite"></h2>
+      <p class="q-sub" id="quiz-sub"></p>
+      <div class="options" id="quiz-options"></div>
+    </div>
+  </section>
+
+  <!-- ============ CALCULATING ============ -->
+  <section id="screen-calc" class="hidden">
+    <div class="panel calc">
+      <div class="wheel" aria-hidden="true">
+        <div class="dot" style="background:#c9a227">金</div>
+        <div class="dot" style="background:#2e8b57">木</div>
+        <div class="dot" style="background:#1f6fb2">水</div>
+        <div class="dot" style="background:#c8102e">火</div>
+        <div class="dot" style="background:#a9742c">土</div>
+      </div>
+      <h2 class="display">五行轮转，命运落点中…</h2>
+      <p id="calc-line">正在把你的四柱与 12 支球队的气场逐一对照</p>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="hidden">
+    <div id="result-root"></div>
+    <div class="actions">
+      <button class="btn primary" id="btn-copy" type="button">复 制 结 果 文 案</button>
+      <button class="btn ghost" id="btn-again" type="button">不 服 ？ 重 新 测 一 次</button>
+    </div>
+    <div class="toast" id="toast">已复制，去发给朋友看看他的主队是谁</div>
+    <p class="fineprint">娱乐向测试：八字为简化娱乐算法（四柱排盘 + 五行计数），非专业命理。<br>徽章为球队代表色色块示意，非官方队徽。主队选了就别轻易换——这叫忠诚。</p>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+/* ================= 12 clubs =================
+   element: 球队五行气场
+   金=王者锋利/星光  木=生长青训/美丽  水=流动深沉/冷静  火=热血激情  土=底蕴秩序/根基 */
+var CLUBS = [
+ {id:"barca", name:"巴塞罗那", short:"巴萨", en:"FC Barcelona", city:"西班牙 · 巴塞罗那", founded:1899, stadium:"诺坎普球场",
+  c1:"#a50044", c2:"#004d98", pattern:"stripes", element:"木", colorName:"红蓝",
+  motto:"Més que un club —— 不止是一家俱乐部",
+  destiny:"传控如春藤生长，一脚一脚把比赛织成艺术。你的命里，正需要这份向阳而生的「木」气。",
+  personality:"你骨子里是理想主义者：做事讲理念、重美感，宁愿漂亮地输，也不愿丑陋地赢。你相信长期主义，相信种子会长成森林——拉玛西亚的青训哲学，和你的人生哲学是同一套。",
+  style:"传控渗透 · 耐心织网 · 青训造血", cityVibe:"地中海阳光 + 高迪的曲线",
+  fanLine:"成为巴萨球迷后，你会开始用「这球传得真美」夸人，输球时嘴硬说一句：我们踢的是足球的未来。",
+  traits:["理想主义","审美在线","长期主义"]},
+ {id:"madrid", name:"皇家马德里", short:"皇马", shieldText:"#8a6d1a", heroDark:true, en:"Real Madrid", city:"西班牙 · 马德里", founded:1902, stadium:"伯纳乌球场",
+  c1:"#f5f2ea", c2:"#c9a227", pattern:"plain", element:"金", colorName:"纯白与金",
+  motto:"Hala Madrid —— 唯有胜利，配得上这身白衣",
+  destiny:"纯白如金，锋芒毕露。欧冠之王的气场，和你命里那股不甘平庸的「金」气严丝合缝。",
+  personality:"你天生有王者心态：要么不做，要做就做最好的。你对平庸过敏，对舞台上瘾——压力越大，你越像为大场面而生的人。历史只记住冠军，而你打算成为被记住的那个。",
+  style:"巨星闪耀 · 绝境逆转 · 王者之气", cityVibe:"首都气场 · 博物馆与大道",
+  fanLine:"成为皇马球迷后，你会习惯在 0:2 落后时淡定喝水：别急，皇马的比赛 80 分钟才开始。",
+  traits:["王者心态","大场面先生","拒绝平庸"]},
+ {id:"manu", name:"曼联", short:"曼联", en:"Manchester United", city:"英格兰 · 曼彻斯特", founded:1878, stadium:"老特拉福德 · 梦剧场",
+  c1:"#da291c", c2:"#fbe122", pattern:"plain", element:"火", colorName:"红魔红",
+  motto:"Glory Glory Man United —— 补时阶段，永不熄火",
+  destiny:"红魔之火，烧的是不服输。你命里的「火」需要一座梦剧场，把热血烧成传奇。",
+  personality:"你讲义气、重感情，认准了就陪到底——低谷时不跑，逆境里更来劲。你的人生信条和弗格森时间一样：只要哨还没吹，就还有机会翻盘。",
+  style:"边路狂飙 · 补时绝杀 · 红魔血性", cityVibe:"北方工业城 · 雨与摇滚",
+  fanLine:"成为曼联球迷后，你会练就一颗大心脏：领先不放心，落后不死心，补时最兴奋。",
+  traits:["热血讲义气","逆境翻盘","忠诚到底"]},
+ {id:"mancity", name:"曼城", short:"曼城", en:"Manchester City", city:"英格兰 · 曼彻斯特", founded:1880, stadium:"伊蒂哈德球场",
+  c1:"#6cabdd", c2:"#1c2c5b", pattern:"plain", element:"水", colorName:"天蓝",
+  motto:"蓝月亮升起之处，体系即是答案",
+  destiny:"天蓝如水，流动无形。精密体系层层推进，正合你命里那份需要被激活的「水」之智慧。",
+  personality:"你是理性派、系统派：做事先建模、再执行，相信方法论能碾压天赋。别人靠灵感，你靠流程——而你的流程，恰恰能稳定产出灵感。",
+  style:"体系传控 · 高位压迫 · 精密机器", cityVibe:"同城德比 · 现代与野心",
+  fanLine:"成为曼城球迷后，你看球会自带战术板视角，连朋友打游戏都要帮他复盘站位。",
+  traits:["理性系统","方法论至上","稳定输出"]},
+ {id:"liverpool", name:"利物浦", short:"利物浦", en:"Liverpool", city:"英格兰 · 利物浦", founded:1892, stadium:"安菲尔德球场",
+  c1:"#c8102e", c2:"#f6eb61", pattern:"plain", element:"火", colorName:"红军红",
+  motto:"You'll Never Walk Alone —— 你永远不会独行",
+  destiny:"安菲尔德的歌声能把火烧到天亮。你命里的「火」要的不是独行，是一群人一起燃烧。",
+  personality:"你重情重义、感染力强，是朋友圈里的气氛发动机。你相信集体的力量，相信陪伴本身就是答案——低谷时你不走，高光时你比谁都疯。",
+  style:"重金属高压 · 疯跑逼抢 · 激情四射", cityVibe:"港口城市 · 披头士与海风",
+  fanLine:"成为利物浦球迷后，每次听到《你永远不会独行》，你都会下意识把围巾举过头顶。",
+  traits:["感染力强","重情重义","集体主义"]},
+ {id:"arsenal", name:"阿森纳", short:"阿森纳", shieldLabel:"枪手", en:"Arsenal", city:"英格兰 · 伦敦", founded:1886, stadium:"酋长球场",
+  c1:"#ef0107", c2:"#ffffff", pattern:"sleeves", element:"木", colorName:"红白",
+  motto:"Victoria Concordia Crescit —— 和谐中生长出胜利",
+  destiny:"枪手的青春如新芽抽枝，一年更比一年强。你命里的「木」气，正等着和这支青年军一起长大。",
+  personality:"你温柔但有品味，讨厌粗糙和将就。你愿意为美好的事物耐心等待，相信过程本身有价值——你的人生不是冲刺，是一场精心打磨的作品。",
+  style:"美丽足球 · 青春风暴 · 行云流水", cityVibe:"伦敦北区 · 文艺与多元",
+  fanLine:"成为阿森纳球迷后，你会把「今年是最有希望的一年」说得一年比一年有底气。",
+  traits:["温柔有品味","耐心打磨","青春气"]},
+ {id:"chelsea", name:"切尔西", short:"切尔西", en:"Chelsea", city:"英格兰 · 伦敦", founded:1905, stadium:"斯坦福桥球场",
+  c1:"#034694", c2:"#ffffff", pattern:"plain", element:"水", colorName:"蓝军蓝",
+  motto:"越是被看扁，越要把奖杯抱回家",
+  destiny:"蓝军如深海，表面平静，底下全是暗流与獠牙。你命里的「水」深不可测，正适合绝境反击。",
+  personality:"你越乱越冷静，越被低估越危险。别人慌的时候你已经在算后手了——你的字典里没有「认命」，只有「还没轮到我出手」。",
+  style:"铁血防守 · 绝境反击 · 大赛气质", cityVibe:"伦敦西区 · 精致与锋芒",
+  fanLine:"成为切尔西球迷后，你最爱看别人赛前看扁蓝军——那通常是他们后悔的开始。",
+  traits:["越乱越冷静","深藏不露","绝境反击"]},
+ {id:"bayern", name:"拜仁慕尼黑", short:"拜仁", en:"Bayern München", city:"德国 · 慕尼黑", founded:1900, stadium:"安联球场",
+  c1:"#dc052d", c2:"#ffffff", pattern:"plain", element:"土", colorName:"拜仁红",
+  motto:"Mia san Mia —— 我们就是我们",
+  destiny:"德意志的秩序如大地般可靠。你命里需要这份「土」的沉稳：把野心，一步一步踩成现实。",
+  personality:"你自律、靠谱、目标感极强，是那种把计划表执行到分钟的人。你不迷信运气，你制造确定性——在你这里，成功不是奇迹，是日常。",
+  style:"秩序碾压 · 高效终结 · 统治级稳定", cityVibe:"啤酒节 · 雪山与秩序",
+  fanLine:"成为拜仁球迷后，你会把「稳」字刻进 DNA：联赛还没开打，你先把冠军香槟备好。",
+  traits:["自律靠谱","目标感强","制造确定性"]},
+ {id:"dortmund", name:"多特蒙德", short:"多特", shieldText:"#111111", en:"Borussia Dortmund", city:"德国 · 多特蒙德", founded:1909, stadium:"威斯特法伦球场 · 黄墙",
+  c1:"#fde100", c2:"#111111", pattern:"halves", element:"土", colorName:"黄黑",
+  motto:"Echte Liebe —— 真爱，是八万人的黄墙",
+  destiny:"黄黑如大地与矿工的灯。你命里的「土」气朴实滚烫，要的不是豪门光环，是真心换真心。",
+  personality:"你真诚、热烈、不装。比起光鲜的包装，你更信并肩作战的感情——你的世界里，忠诚和热爱比奖杯更贵，而你愿意为热爱站满全场。",
+  style:"青春风暴 · 快速反击 · 黄墙声浪", cityVibe:"鲁尔工业区 · 工人阶级的骄傲",
+  fanLine:"成为多特球迷后，你会明白什么叫「输球也唱歌」——黄墙之下，没有一个人提前离场。",
+  traits:["真诚热烈","为热爱站台","不装"]},
+ {id:"psg", name:"巴黎圣日耳曼", short:"巴黎", en:"Paris Saint-Germain", city:"法国 · 巴黎", founded:1970, stadium:"王子公园球场",
+  c1:"#004170", c2:"#da291c", pattern:"center", element:"金", colorName:"巴黎蓝白红",
+  motto:"Ici c'est Paris —— 这里是巴黎",
+  destiny:"巴黎的星光如金箔闪烁。你命里的「金」气注定不甘于低调——舞台中央，才是你的位置。",
+  personality:"你耀眼、时髦、天生自带聚光灯。你享受被注视，也配得上被注视——人生对你来说是一场秀，而你打算演成主角，而不是观众。",
+  style:"巨星云集 · 华丽进攻 · 时尚先锋", cityVibe:"巴黎 · 浪漫与野心同框",
+  fanLine:"成为巴黎球迷后，你的看球穿搭会越来越讲究——毕竟，这里是巴黎。",
+  traits:["耀眼时髦","天生主角","享受舞台"]},
+ {id:"inter", name:"国际米兰", short:"国米", en:"Inter", city:"意大利 · 米兰", founded:1908, stadium:"梅阿查球场",
+  c1:"#0068a8", c2:"#111111", pattern:"stripes", element:"水", colorName:"蓝黑",
+  motto:"蓝黑如夜海，沉得住气的人笑到最后",
+  destiny:"蓝黑条纹如深海暗涌。你命里的「水」讲究谋略与耐心——不争一时，专赢关键局。",
+  personality:"你沉稳、低调、话不多，但心里全是数。你不爱出风头，却总在关键时刻一击致命——别人拼热闹，你拼胜率。",
+  style:"防守反击 · 战术大师 · 老辣沉稳", cityVibe:"米兰 · 时尚背后的冷静",
+  fanLine:"成为国米球迷后，你会爱上 1:0 的艺术：进球不用多，赢就行。",
+  traits:["沉稳老辣","谋略型","关键局选手"]},
+ {id:"milan", name:"AC米兰", short:"AC米兰", shieldLabel:"米兰", en:"AC Milan", city:"意大利 · 米兰", founded:1899, stadium:"圣西罗球场",
+  c1:"#fb090b", c2:"#111111", pattern:"stripes", element:"火", colorName:"红黑",
+  motto:"红黑是火焰，也是优雅本身",
+  destiny:"红黑火焰烧了一百多年，烧的是底蕴与优雅。你命里的「火」不喧哗——它讲究格调。",
+  personality:"你有品味、重底蕴，讨厌浮躁的速成。你相信经典永不过时，相信沉淀下来的东西才真正高级——你的人生，要赢，也要赢得好看。",
+  style:"优雅控场 · 底蕴深厚 · 经典永恒", cityVibe:"米兰 · 时尚与历史交汇",
+  fanLine:"成为米兰球迷后，你聊起足球会自带历史纵深：圣西罗的夜晚，值得等一辈子。",
+  traits:["优雅有底蕴","讨厌浮躁","经典主义"]}
+];
+var CLUB = {}; CLUBS.forEach(function(c){ CLUB[c.id]=c; });
+
+function shieldHTML(club, size){
+  var bg;
+  if(club.pattern==="stripes") bg = "repeating-linear-gradient(90deg,"+club.c1+" 0 14px,"+club.c2+" 14px 28px)";
+  else if(club.pattern==="halves") bg = "linear-gradient(180deg,"+club.c1+" 55%,"+club.c2+" 55%)";
+  else if(club.pattern==="center") bg = "linear-gradient(90deg,"+club.c1+" 0 38%,"+club.c2+" 38% 62%,"+club.c1+" 62%)";
+  else if(club.pattern==="sleeves") bg = "linear-gradient(90deg,"+club.c2+" 0 9%,"+club.c1+" 9% 91%,"+club.c2+" 91%)";
+  else bg = "linear-gradient(165deg,"+club.c1+" 0%,"+club.c1+" 70%,"+club.c2+" 70.5%,"+club.c2+" 100%)";
+  var label = club.shieldLabel || club.short;
+  var fs = size==="big" ? (label.length>2?30:40) : size==="mid" ? (label.length>2?16:21) : (label.length>2?13:17);
+  var tc = club.shieldText ? 'color:'+club.shieldText+';text-shadow:none;' : '';
+  return '<div class="shield '+(size||"")+'" style="background:'+bg+'" aria-hidden="true"><span style="font-size:'+fs+'px;'+tc+'">'+label+'</span></div>';
+}
+
+/* ================= questions =================
+   scores: {clubId: points} —— 每题 4 选项，主选 3 分、次选 2/1 分，12 队机会均等 */
+var QUESTIONS = [
+ {tag:"第 贰 关 · 性格底色", kind:"personality", title:"一个完美的周末，你会怎么过？", sub:"别想「应该」，选你真心想选的那个。",
+  options:[
+   {t:"在老街和美术馆慢慢逛", d:"咖啡、海风、看展，日子要过得有美感", s:{barca:3,arsenal:2,milan:1}},
+   {t:"健身房 / 球场挥汗一整天", d:"目标感拉满，练完才觉得这天没白过", s:{madrid:3,bayern:2,manu:1}},
+   {t:"和一群朋友聚会狂欢", d:"越热闹越好，人多才有意思", s:{liverpool:3,dortmund:2,psg:1}},
+   {t:"宅家研究新东西", d:"游戏、数据、新技能，安安静静升级自己", s:{mancity:3,inter:2,arsenal:1}}]},
+ {tag:"第 贰 关 · 性格底色", kind:"personality", title:"朋友眼中的你，最像哪一种？", sub:"想想他们平时怎么形容你。",
+  options:[
+   {t:"温柔有品味，审美在线", d:"跟你出门，选店选歌都不用操心", s:{arsenal:3,barca:2,milan:1}},
+   {t:"热血讲义气，有事真上", d:"朋友有难，你是第一个到场的", s:{manu:3,liverpool:2,dortmund:1}},
+   {t:"沉稳靠谱，话不多", d:"不显山不露水，关键时刻最稳", s:{inter:3,bayern:2,chelsea:1}},
+   {t:"时髦耀眼，自带气场", d:"你一出现，场子就亮了", s:{psg:3,madrid:2,mancity:1}}]},
+ {tag:"第 贰 关 · 性格底色", kind:"personality", title:"事情搞砸了、陷入逆境时，你的第一反应是？", sub:"比如考试失利、项目翻车、被人看扁。",
+  options:[
+   {t:"越乱越冷静，先想后手", d:"慌没用，算清楚再反击", s:{chelsea:3,inter:2,mancity:1}},
+   {t:"不服，硬刚到底", d:"越是低谷，越要证明给所有人看", s:{dortmund:3,manu:2,liverpool:1}},
+   {t:"复盘、定计划、稳扎稳打", d:"把问题拆开，一步一步扳回来", s:{bayern:3,mancity:2,madrid:1}},
+   {t:"沉住气，等时机", d:"底蕴在，机会迟早会来", s:{milan:3,barca:2,arsenal:1}}]},
+ {tag:"第 贰 关 · 性格底色", kind:"personality", title:"做重大决定时，你更信什么？", sub:"选学校、选工作、选人生方向的那种决定。",
+  options:[
+   {t:"数据和理性分析", d:"列 pros & cons，算清楚再选", s:{mancity:3,bayern:2,inter:1}},
+   {t:"心里的理念和直觉", d:"方向对不对，比快慢重要", s:{barca:3,arsenal:2,dortmund:1}},
+   {t:"只选最好的，不将就", d:"要去就去最大的舞台", s:{madrid:3,psg:2,chelsea:1}},
+   {t:"跟着感情走", d:"喜欢和热爱，本身就是理由", s:{liverpool:3,manu:2,milan:1}}]},
+ {tag:"第 贰 关 · 性格底色", kind:"personality", title:"你的社交能量是哪种模式？", sub:"哪种场合最让你充电？",
+  options:[
+   {t:"万人合唱型", d:"人越多越嗨，和大家一起喊才过瘾", s:{dortmund:3,liverpool:2,manu:1}},
+   {t:"小圈子深度聊", d:"三五好友，聊到凌晨那种", s:{arsenal:3,barca:2,milan:1}},
+   {t:"派对焦点型", d:"有音乐有灯光，你就是中心", s:{psg:3,madrid:2,chelsea:1}},
+   {t:"低调观察型", d:"在边上看全局，心里门儿清", s:{inter:3,mancity:2,bayern:1}}]},
+ {tag:"第 贰 关 · 性格底色", kind:"personality", title:"你最受不了哪种事？", sub:"选那个最让你血压升高的。",
+  options:[
+   {t:"无序和混乱", d:"没计划、没规矩，看着就难受", s:{bayern:3,mancity:2,inter:1}},
+   {t:"没血性、提前认怂", d:"还没拼就放弃，最瞧不上", s:{manu:3,dortmund:2,liverpool:1}},
+   {t:"被人看扁还无力反驳", d:"等着瞧，我会让你后悔", s:{chelsea:3,psg:2,madrid:1}},
+   {t:"没底蕴的浮躁", d:"速成、炒作、没沉淀的东西", s:{milan:3,arsenal:2,barca:1}}]},
+ {tag:"第 叁 关 · 喜好品味", kind:"preference", title:"如果要去一座欧洲城市生活，你选哪种气质？", sub:"不是旅游打卡，是住下来那种。",
+  options:[
+   {t:"海边阳光 + 艺术气息", d:"慢生活、建筑美、日子有色彩", s:{barca:3,milan:2,psg:1}},
+   {t:"北方工业城，硬汉浪漫", d:"雨、摇滚、工人阶级的热血", s:{manu:3,liverpool:2,dortmund:1}},
+   {t:"首都王者气场", d:"大道、博物馆、一切都要最大最好", s:{madrid:3,psg:2,bayern:1}},
+   {t:"低调精致的时尚之都", d:"不张扬，但处处是品味", s:{milan:3,inter:2,arsenal:1}}]},
+ {tag:"第 叁 关 · 喜好品味", kind:"preference", title:"选一组你最想穿上身的颜色", sub:"想象它变成你的球衣。",
+  options:[
+   {t:"纯白 + 金色", d:"高级、干净、自带王者滤镜", s:{madrid:3,psg:2,bayern:1}},
+   {t:"天蓝 / 深蓝", d:"冷静、深邃、越看越有味道", s:{mancity:3,chelsea:2,inter:1}},
+   {t:"热烈的红色", d:"一穿上就热血沸腾", s:{liverpool:3,manu:2,bayern:1}},
+   {t:"黄黑 / 红黑撞色", d:"个性拉满，一眼就被认出来", s:{dortmund:3,milan:2,barca:1}}]},
+ {tag:"第 叁 关 · 喜好品味", kind:"preference", title:"你最欣赏哪种赢球方式？", sub:"这道题很关键——打法即性格。",
+  options:[
+   {t:"传控渗透，耐心织网", d:"一脚一脚传进空门，艺术品", s:{barca:3,mancity:2,arsenal:1}},
+   {t:"高压逼抢，疯跑全场", d:"把对手压得喘不过气，热血沸腾", s:{liverpool:3,dortmund:2,bayern:1}},
+   {t:"防守反击，一击致命", d:"守得住、打得准，老辣", s:{inter:3,chelsea:2,madrid:1}},
+   {t:"巨星爆点，单干解决问题", d:"关键时刻，就看天才的", s:{psg:3,manu:2,milan:1}}]},
+ {tag:"第 叁 关 · 喜好品味", kind:"preference", title:"你的人生观更接近哪一句？", sub:"选你真心认同的那句。",
+  options:[
+   {t:"理念和美感，比奖杯重要", d:"赢要赢得漂亮，过程即意义", s:{arsenal:3,barca:2,milan:1}},
+   {t:"赢就是一切，历史只记冠军", d:"秩序和结果，不接受借口", s:{bayern:3,madrid:2,chelsea:1}},
+   {t:"忠诚陪伴，低谷不离", d:"认准了就一辈子，这叫感情", s:{manu:3,liverpool:2,dortmund:1}},
+   {t:"逆袭改命，不被看好更要赢", d:"出身不重要，翻盘才精彩", s:{chelsea:3,dortmund:2,arsenal:1}}]},
+ {tag:"第 叁 关 · 喜好品味", kind:"preference", title:"你理想中的看球方式是？", sub:"想象你真的成了铁杆球迷。",
+  options:[
+   {t:"战术板分析派", d:"看站位、看跑动、赛后复盘", s:{mancity:3,bayern:2,inter:1}},
+   {t:"看台合唱派", d:"举围巾、唱队歌、和八万人一起疯", s:{dortmund:3,liverpool:2,manu:1}},
+   {t:"巨星与时尚派", d:"看球星、看球衣、看排面", s:{psg:3,madrid:2,chelsea:1}},
+   {t:"老球迷讲史派", d:"聊传奇、聊经典战役，如数家珍", s:{milan:3,inter:2,barca:1}}]},
+ {tag:"第 叁 关 · 喜好品味", kind:"preference", title:"最后一题：欧冠决赛，你的主队怎么绝杀？", sub:"闭上眼睛，选你脑海里最燃的那个画面。",
+  options:[
+   {t:"团队配合，传进空门", d:"十几脚传递，对手连球都碰不到", s:{arsenal:3,barca:2,mancity:1}},
+   {t:"体系碾压，早早锁定胜局", d:"不玩心跳，实力说话", s:{bayern:3,madrid:2,psg:1}},
+   {t:"守满全场，反击一击致命", d:"1:0，气死对手，笑到最后", s:{inter:3,chelsea:2,milan:1}},
+   {t:"绝境点球，门将封神", d:"被看扁了一整场，最后抱走奖杯", s:{chelsea:3,manu:2,liverpool:1}}]}
+];
+
+/* ================= bazi (simplified) ================= */
+var STEMS=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+var STEM_EL=["木","木","火","火","土","土","金","金","水","水"];
+var BRANCHES=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+var BRANCH_EL=["水","土","木","木","土","火","火","土","金","金","土","水"];
+var EL_COLOR={金:"#c9a227",木:"#2e8b57",水:"#1f6fb2",火:"#c8102e",土:"#a9742c"};
+var EL_LIST=["金","木","水","火","土"];
+var GENERATES={木:"火",火:"土",土:"金",金:"水",水:"木"};      /* 木生火… */
+var GENERATED_BY={火:"木",土:"火",金:"土",水:"金",木:"水"};  /* 谁生我 */
+var EL_MEANING={
+  金:"锋利、果断、追求卓越，天生带一点王者气",
+  木:"生长、仁厚、向阳而生，相信长期主义",
+  水:"智慧、流动、深藏不露，越静越有力量",
+  火:"热血、感染力、说干就干，走到哪亮到哪",
+  土:"沉稳、可靠、重情重义，是所有人的定海神针"
+};
+
+function jdn(y,m,d){
+  var a=Math.floor((14-m)/12), y2=y+4800-a, m2=m+12*a-3;
+  return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;
+}
+function pillar(idx){ return {stem:idx%10, branch:idx%12, gz:STEMS[idx%10]+BRANCHES[idx%12]}; }
+
+function computeBazi(dateStr, hourBranch){
+  var p=dateStr.split("-"), y=+p[0], m=+p[1], d=+p[2];
+  /* 年柱：立春(约2月4日)前算上一年 */
+  var yearForPillar = (m<2 || (m===2 && d<4)) ? y-1 : y;
+  var yearIdx = ((yearForPillar-4)%60+60)%60;
+  var yearP = pillar(yearIdx);
+  /* 月柱：按节气近似分界 */
+  var bounds=[[1,6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],[7,7,7],[8,8,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]];
+  /* bounds: [month, dayFrom, branchIdx] —— 从该日起进入该月支 */
+  var monthBranch=0; /* 子月兜底 */
+  var md=m*100+d;
+  var sorted=bounds.slice().sort(function(a,b){return (a[0]*100+a[1])-(b[0]*100+b[1]);});
+  for(var i=0;i<sorted.length;i++){
+    if(md>=sorted[i][0]*100+sorted[i][1]) monthBranch=sorted[i][2];
+  }
+  if(md<106) monthBranch=0; /* 1月6日前仍是子月(大雪后) 近似 */
+  var yinStemStart={0:2,5:2,1:4,6:4,2:6,7:6,3:8,8:8,4:0,9:0}; /* 五虎遁：年干->寅月干 */
+  var monthOffset=((monthBranch-2)%12+12)%12;
+  var monthStem=(yinStemStart[yearP.stem]+monthOffset)%10;
+  var monthP={stem:monthStem,branch:monthBranch,gz:STEMS[monthStem]+BRANCHES[monthBranch]};
+  /* 日柱：JDN 推算 */
+  var dayIdx=((jdn(y,m,d)+49)%60+60)%60;
+  var dayP=pillar(dayIdx);
+  /* 时柱：五鼠遁 */
+  var hourP=null;
+  if(hourBranch!==null && hourBranch!==undefined){
+    var ziStemStart={0:0,5:0,1:2,6:2,2:4,7:4,3:6,8:6,4:8,9:8};
+    var hourStem=(ziStemStart[dayP.stem]+hourBranch)%10;
+    hourP={stem:hourStem,branch:hourBranch,gz:STEMS[hourStem]+BRANCHES[hourBranch]};
+  }
+  var pillars=[yearP,monthP,dayP]; if(hourP) pillars.push(hourP);
+  var counts={金:0,木:0,水:0,火:0,土:0};
+  pillars.forEach(function(pl){ counts[STEM_EL[pl.stem]]++; counts[BRANCH_EL[pl.branch]]++; });
+  var maxC=-1,minC=99;
+  EL_LIST.forEach(function(e){ if(counts[e]>maxC)maxC=counts[e]; if(counts[e]<minC)minC=counts[e]; });
+  var strongest=EL_LIST.filter(function(e){return counts[e]===maxC;});
+  var weakest=EL_LIST.filter(function(e){return counts[e]===minC;});
+  return {
+    year:yearP, month:monthP, day:dayP, hour:hourP,
+    counts:counts, strongest:strongest, weakest:weakest,
+    dayMasterEl:STEM_EL[dayP.stem], dayMaster:STEMS[dayP.stem],
+    totalChars:pillars.length*2
+  };
+}
+var EL_CLUB_COUNT={};
+CLUBS.forEach(function(c){ EL_CLUB_COUNT[c.element]=(EL_CLUB_COUNT[c.element]||0)+1; });
+function baziScoreFor(clubEl, bz){
+  /* 同五行俱乐部越多，每家分到的命运权重略高，避免人少组占便宜 */
+  var g=EL_CLUB_COUNT[clubEl]||2, s=0, notes=[];
+  if(bz.weakest.indexOf(clubEl)>=0){ s+=10+g; notes.push("补你命里最弱的「"+clubEl+"」"); }
+  else if(bz.weakest.some(function(w){return GENERATES[clubEl]===w;})){ s+=5; notes.push("生扶你命里偏弱的「"+bz.weakest[0]+"」"); }
+  if(bz.strongest.indexOf(clubEl)>=0 && bz.weakest.indexOf(clubEl)<0){ s+=5+g; notes.push("与你命里最旺的「"+clubEl+"」同气共鸣"); }
+  if(clubEl===bz.dayMasterEl){ s+=3+g; notes.push("与你的日主「"+bz.dayMaster+clubEl+"」同气"); }
+  return {score:s, notes:notes};
+}
+
+/* ================= state & flow ================= */
+var state={answers:[], qIndex:0, birth:null, hourBranch:null, nickname:"", result:null};
+var $=function(id){return document.getElementById(id);};
+function show(id){
+  ["screen-intro","screen-birth","screen-quiz","screen-calc","screen-result"].forEach(function(s){
+    $(s).classList.toggle("hidden", s!==id);
+  });
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+/* intro club grid */
+$("club-grid").innerHTML = CLUBS.map(function(c){
+  return '<div class="club-chip">'+shieldHTML(c)+'<div class="nm">'+c.short+'</div><div class="el">'+c.element+'气 · '+c.city.split("·")[1].trim()+'</div></div>';
+}).join("");
+
+/* shichen grid */
+var SHICHEN=[["子时","23–1点"],["丑时","1–3点"],["寅时","3–5点"],["卯时","5–7点"],["辰时","7–9点"],["巳时","9–11点"],
+             ["午时","11–13点"],["未时","13–15点"],["申时","15–17点"],["酉时","17–19点"],["戌时","19–21点"],["亥时","21–23点"]];
+var scGrid=$("shichen-grid");
+SHICHEN.forEach(function(sc,i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="sc-btn"; b.dataset.branch=i;
+  b.innerHTML='<span class="a">'+sc[0]+'</span><span class="b">'+sc[1]+'</span>';
+  b.addEventListener("click",function(){ pickShichen(i,b); });
+  scGrid.appendChild(b);
+});
+var unknownBtn=document.createElement("button");
+unknownBtn.type="button"; unknownBtn.className="sc-btn"; unknownBtn.dataset.branch="unknown";
+unknownBtn.innerHTML='<span class="a">不知道</span><span class="b">按三柱推算</span>';
+unknownBtn.addEventListener("click",function(){ pickShichen(null,unknownBtn); });
+scGrid.appendChild(unknownBtn);
+function pickShichen(branch,btn){
+  state.hourBranch=branch;
+  Array.prototype.forEach.call(scGrid.children,function(el){el.classList.remove("picked");});
+  btn.classList.add("picked");
+}
+
+$("btn-start").addEventListener("click",function(){ show("screen-birth"); });
+$("birth-back").addEventListener("click",function(){ show("screen-intro"); });
+$("btn-birth-next").addEventListener("click",function(){
+  var val=$("birth-date").value;
+  if(!val){ $("birth-err").classList.add("show"); $("birth-date").focus(); return; }
+  var today=new Date(), picked=new Date(val+"T00:00:00");
+  if(isNaN(picked.getTime())||picked>today||picked.getFullYear()<1940){
+    $("birth-err").textContent="这个日期有点离谱，换个真实的生日试试。";
+    $("birth-err").classList.add("show"); return;
+  }
+  $("birth-err").classList.remove("show");
+  state.birth=val;
+  state.nickname=$("nickname").value.trim();
+  state.answers=[]; state.qIndex=0;
+  renderQuestion();
+  show("screen-quiz");
+});
+
+function renderQuestion(){
+  var q=QUESTIONS[state.qIndex];
+  $("quiz-tag").textContent=q.tag;
+  $("quiz-title").textContent=(state.qIndex+1)+". "+q.title;
+  $("quiz-sub").textContent=q.sub;
+  $("quiz-counter").textContent=(state.qIndex+1)+" / "+QUESTIONS.length;
+  $("quiz-progress").style.width=Math.round((state.qIndex)/QUESTIONS.length*100)+"%";
+  var box=$("quiz-options"); box.innerHTML="";
+  var letters=["A","B","C","D"];
+  q.options.forEach(function(opt,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="opt";
+    if(state.answers[state.qIndex]===i) b.classList.add("picked");
+    b.innerHTML='<span class="letter">'+letters[i]+'</span><span><span class="ot">'+opt.t+'</span><span class="od" style="display:block">'+opt.d+'</span></span>';
+    b.addEventListener("click",function(){
+      state.answers[state.qIndex]=i;
+      Array.prototype.forEach.call(box.children,function(el){el.classList.remove("picked");});
+      b.classList.add("picked");
+      $("quiz-progress").style.width=Math.round((state.qIndex+1)/QUESTIONS.length*100)+"%";
+      setTimeout(function(){
+        if(state.qIndex<QUESTIONS.length-1){ state.qIndex++; renderQuestion(); window.scrollTo({top:0,behavior:"instant"}); }
+        else finishQuiz();
+      },260);
+    });
+    box.appendChild(b);
+  });
+}
+$("quiz-back").addEventListener("click",function(){
+  if(state.qIndex>0){ state.qIndex--; renderQuestion(); }
+  else show("screen-birth");
+});
+
+function finishQuiz(){
+  show("screen-calc");
+  var lines=["正在把你的四柱与 12 支球队的气场逐一对照","五行缺什么，哪支球队就来补什么","性格、喜好、打法、人生观——逐项计分中","命运的落点，马上揭晓"];
+  var li=0;
+  var timer=setInterval(function(){ li=(li+1)%lines.length; $("calc-line").textContent=lines[li]; },650);
+  setTimeout(function(){
+    clearInterval(timer);
+    computeResult();
+    renderResult();
+    show("screen-result");
+  },1900);
+}
+
+/* ================= scoring ================= */
+function computeResult(){
+  var bz=computeBazi(state.birth, state.hourBranch);
+  var scores={};
+  CLUBS.forEach(function(c){ scores[c.id]={club:c,bazi:0,personality:0,preference:0,total:0,baziNotes:[]}; });
+  CLUBS.forEach(function(c){
+    var r=baziScoreFor(c.element,bz);
+    scores[c.id].bazi=r.score; scores[c.id].baziNotes=r.notes;
+  });
+  QUESTIONS.forEach(function(q,qi){
+    var opt=q.options[state.answers[qi]];
+    Object.keys(opt.s).forEach(function(id){ scores[id][q.kind]+=opt.s[id]; });
+  });
+  /* deterministic tiebreak from birth date hash */
+  var hash=0, seed=state.birth+"|"+(state.hourBranch===null?"x":state.hourBranch);
+  for(var i=0;i<seed.length;i++) hash=(hash*31+seed.charCodeAt(i))>>>0;
+  CLUBS.forEach(function(c,i){
+    var s=scores[c.id];
+    s.total=s.bazi+s.personality+s.preference;
+    s.tie=((hash>> (i%16)) + i*7)%13;
+  });
+  var ranked=Object.keys(scores).map(function(id){return scores[id];}).sort(function(a,b){
+    return b.total-a.total || (b.personality+b.preference)-(a.personality+a.preference) || b.bazi-a.bazi || b.tie-a.tie;
+  });
+  state.result={bz:bz,ranked:ranked,winner:ranked[0],second:ranked[1]};
+}
+
+/* ================= result render ================= */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function dimPct(score, ranked, key){
+  var max=0; ranked.forEach(function(r){ if(r[key]>max)max=r[key]; });
+  if(max<=0) return 60;
+  return Math.round(58+38*(score/max));
+}
+function renderResult(){
+  var R=state.result, bz=R.bz, W=R.winner, S=R.second, club=W.club;
+  var margin=W.total-S.total;
+  var pct=Math.max(86,Math.min(98,88+margin));
+  var who=state.nickname?esc(state.nickname):"你";
+  var heroBg="linear-gradient(155deg,"+club.c1+" 0%,"+club.c1+" 76%,"+club.c2+" 76.5%,"+club.c2+" 100%)";
+  if(club.pattern==="stripes") heroBg="repeating-linear-gradient(115deg,"+club.c1+" 0 46px,"+club.c2+" 46px 92px)";
+  if(club.pattern==="halves") heroBg="linear-gradient(160deg,"+club.c2+" 62%,"+club.c1+" 62%)";
+  if(club.pattern==="center") heroBg="linear-gradient(100deg,"+club.c1+" 0 40%,"+club.c2+" 40% 60%,"+club.c1+" 60%)";
+  if(club.pattern==="sleeves") heroBg="linear-gradient(100deg,"+club.c2+" 0 8%,"+club.c1+" 8% 92%,"+club.c2+" 92%)";
+
+  /* bazi explanation */
+  var weakTxt=bz.weakest.join("、"), strongTxt=bz.strongest.join("、");
+  var baziWhy;
+  if(W.baziNotes.length){
+    baziWhy="你的八字里「"+strongTxt+"」最旺、「"+weakTxt+"」最弱（日主"+bz.dayMaster+bz.dayMasterEl+"，"+EL_MEANING[bz.dayMasterEl]+"）。"
+      +club.short+"属「"+club.element+"」，正好"+W.baziNotes.join("，")+"——命里缺的那一角，"+club.short+"给你补上。";
+  }else{
+    baziWhy="你的八字里「"+strongTxt+"」最旺、「"+weakTxt+"」最弱（日主"+bz.dayMaster+bz.dayMasterEl+"）。"
+      +club.short+"属「"+club.element+"」，与你的五行不冲不克、气场相和，再加上性格与喜好的强势加分，命运的天平倒向了它。";
+  }
+  var pillarCells=[
+    ["年柱",bz.year],["月柱",bz.month],["日柱",bz.day],
+    bz.hour?["时柱",bz.hour]:["时柱",null]
+  ].map(function(pc){
+    if(!pc[1]) return '<div class="pillar"><div class="pl">'+pc[0]+'</div><div class="gz">？</div><div class="pe">时辰未知</div></div>';
+    return '<div class="pillar"><div class="pl">'+pc[0]+'</div><div class="gz">'+pc[1].gz+'</div><div class="pe">'
+      +STEM_EL[pc[1].stem]+BRANCH_EL[pc[1].branch]+'</div></div>';
+  }).join("");
+  var wxRows=EL_LIST.map(function(e){
+    var w=Math.round(bz.counts[e]/bz.totalChars*100);
+    return '<div class="wx-row"><span class="wx-name" style="background:'+EL_COLOR[e]+'">'+e+'</span>'
+      +'<span class="wx-track"><span class="wx-fill" style="display:block;width:'+Math.max(w,3)+'%;background:'+EL_COLOR[e]+'"></span></span>'
+      +'<span class="cnt">'+bz.counts[e]+' 个</span></div>';
+  }).join("");
+
+  var top5=R.ranked.slice(0,5).map(function(r,i){
+    var w=Math.round(r.total/R.ranked[0].total*100);
+    return '<div class="rank-row"><span class="no">'+(i+1)+'</span><span class="rn">'+r.club.short+'</span>'
+      +'<span class="rank-track"><span class="rank-fill" style="display:block;width:'+w+'%;background:linear-gradient(90deg,'+r.club.c1+','+r.club.c2+')"></span></span>'
+      +'<span class="rv">'+r.total+' 分</span></div>';
+  }).join("");
+
+  var luckyNum=0; state.birth.replace(/-/g,"").split("").forEach(function(ch){luckyNum+=+ch;});
+  luckyNum=(luckyNum%9)+1;
+
+  $("result-root").innerHTML =
+  '<div class="result-hero" style="background:'+heroBg+'"><div class="inner">'
+    +'<div class="kicker">'+who+' 的 命 中 注 定 主 队</div>'
+    + shieldHTML(club,"big")
+    +'<h2 class="display">'+club.name+'</h2>'
+    +'<div class="en">'+club.en+'</div>'
+    +'<div class="meta">'+club.city+' · 创立于 '+club.founded+' 年 · '+club.stadium+'</div>'
+    +'<div class="motto">「'+club.motto+'」</div>'
+    +'<div><span class="match-badge"><span class="lbl">命运契合度</span><span class="pct">'+pct+'%</span></span></div>'
+  +'</div></div>'
+
+  +'<div class="card"><h3><span class="bar"></span>为什么偏偏是'+club.short+'？</h3>'
+    +'<p>'+club.destiny+'</p>'
+    +'<ul class="reasons">'
+    +'<li><span class="ic">☯</span><span><b>八字说：</b>'+baziWhy+'</span></li>'
+    +'<li><span class="ic">♥</span><span><b>性格说：</b>'+club.traits.join("、")+'——这正是你在 6 道性格题里透出来的底色，和'+club.short+'的球队气质同频。</span></li>'
+    +'<li><span class="ic">⚽</span><span><b>喜好说：</b>你选的城市气质、颜色与打法（'+club.style+'），几乎是照着'+club.short+'的样子挑的。'+club.cityVibe+'，就是你的心之所向。</span></li>'
+    +'</ul>'
+    +'<div class="tags">'+club.traits.map(function(t){return '<span class="tag">'+t+'</span>';}).join("")
+    +'<span class="tag">'+club.element+'气球队</span><span class="tag">'+club.colorName+'</span></div>'
+  +'</div>'
+
+  +'<div class="card"><h3><span class="bar"></span>你的八字 · 五行与'+club.short+'的匹配</h3>'
+    +'<p class="muted">出生于 '+state.birth+(bz.hour?" · "+BRANCHES[bz.hour.branch]+"时":" · 时辰未知，按三柱推算")+'（简化娱乐排盘）</p>'
+    +'<div class="pillars">'+pillarCells+'</div>'
+    +'<div class="wuxing">'+wxRows+'</div>'
+    +'<div class="wx-note">日主 <b>'+bz.dayMaster+bz.dayMasterEl+'</b>：'+EL_MEANING[bz.dayMasterEl]+'。'
+    +'命里「'+strongTxt+'」最旺、「'+weakTxt+'」最弱；'+club.short+'属「<b>'+club.element+'</b>」'
+    +(W.baziNotes.length?("，"+W.baziNotes.join("，")+"。"):"，与你的五行气场相和。")
+    +'八字这一项，'+club.short+'拿了 <b>'+W.bazi+' 分</b>。</div>'
+  +'</div>'
+
+  +'<div class="card"><h3><span class="bar"></span>性格契合</h3>'
+    +'<p>'+club.personality+'</p>'
+    +'<p>'+club.fanLine+'</p>'
+    +'<div class="dim">'
+    + dimRow("八字五行契合",dimPct(W.bazi,R.ranked,"bazi"))
+    + dimRow("性格底色契合",dimPct(W.personality,R.ranked,"personality"))
+    + dimRow("喜好品味契合",dimPct(W.preference,R.ranked,"preference"))
+    +'</div>'
+    +'<div class="lucky">'
+    +'<div class="cell"><div class="k">幸运色</div><div class="v"><span class="swatch" style="background:'+club.c1+'"></span>'+club.colorName+'</div></div>'
+    +'<div class="cell"><div class="k">幸运数字</div><div class="v">'+luckyNum+'</div></div>'
+    +'<div class="cell"><div class="k">命运主场</div><div class="v" style="font-size:14.5px">'+club.stadium.split("·")[0].trim()+'</div></div>'
+    +'</div>'
+  +'</div>'
+
+  +'<div class="card"><h3><span class="bar"></span>第二候选 · 差一点就是它</h3>'
+    +'<div class="second" style="margin-top:14px">'+shieldHTML(S.club,"mid")
+    +'<div class="info"><div class="nm">'+S.club.name+'</div>'
+    +'<div class="sub">'+S.club.city+' · '+S.club.element+'气球队 · 总分 '+S.total+'（只差 '+margin+' 分）</div>'
+    +'<p>'+S.club.destiny+'</p></div></div>'
+    +'<p class="muted">如果哪天'+club.short+'伤透了你的心，'+S.club.short+'就是命运给你留的备胎——但记住，主队只能有一个。</p>'
+  +'</div>'
+
+  +'<div class="card"><h3><span class="bar"></span>命运榜单 · 前五名</h3>'
+    +'<div class="rank">'+top5+'</div>'
+    +'<p class="muted">总分 = 八字五行分 + 性格题分 + 喜好题分，12 支球队同场竞技。</p>'
+  +'</div>';
+}
+function dimRow(label,pct){
+  return '<div class="dim-row"><div class="dim-head"><span>'+label+'</span><span class="v">'+pct+'%</span></div>'
+    +'<div class="dim-track"><div class="dim-fill" style="width:'+pct+'%"></div></div></div>';
+}
+
+/* ================= actions ================= */
+$("btn-again").addEventListener("click",function(){
+  state.answers=[]; state.qIndex=0;
+  $("toast").classList.remove("show");
+  show("screen-intro");
+});
+$("btn-copy").addEventListener("click",function(){
+  var R=state.result; if(!R) return;
+  var club=R.winner.club, bz=R.bz;
+  var text="【命中注定主队测试】\n"
+    +(state.nickname?state.nickname:"我")+"的命中注定主队是："+club.name+"（"+club.en+"）\n"
+    +"八字："+bz.year.gz+" "+bz.month.gz+" "+bz.day.gz+(bz.hour?" "+bz.hour.gz:"")
+    +"，日主"+bz.dayMaster+bz.dayMasterEl+"，命里「"+bz.weakest.join("、")+"」最弱；"
+    +club.short+"属「"+club.element+"」，正好补我。\n"
+    +"性格标签："+club.traits.join("、")+"\n"
+    +"第二候选："+R.second.club.name+"\n"
+    +"「"+club.motto+"」——从今天起，我就是"+club.short+"球迷了！";
+  function done(){ $("toast").classList.add("show"); setTimeout(function(){$("toast").classList.remove("show");},3200); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  }else{ fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
