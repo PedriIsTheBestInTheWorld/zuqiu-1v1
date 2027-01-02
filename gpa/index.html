@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>绩点学分计算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --card2:#f0ede6; --ink:#1a2332; --muted:#5b6575; --line:#ddd8cc;
+  --navy:#1b2f4a; --gold:#b8860b; --gold-bg:#fdf3d7; --red:#b42318; --green:#1a7a4c; --green-bg:#e6f4ec;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12161d; --card:#1b212c; --card2:#232b38; --ink:#eef1f5; --muted:#9aa6b5; --line:#2e3847;
+    --navy:#8fb3e8; --gold:#e0aa3e; --gold-bg:#3a2f14; --red:#f08a80; --green:#5cc98d; --green-bg:#173527; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button{min-height:40px;font:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.55}
+input{font:inherit;color:var(--ink)}
+h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0}
+.hero{background:var(--navy);color:#fff;margin:0 -16px;padding:24px 20px 20px;border-radius:0 0 20px 20px}
+@media (prefers-color-scheme: dark){ .hero{background:#0d1522;border-bottom:1px solid var(--line);color:var(--ink)} }
+.hero .kicker{font-size:12px;letter-spacing:.14em;opacity:.75;font-weight:700}
+.hero h1{font-size:clamp(24px,6vw,34px);font-weight:900;margin:6px 0 4px}
+.hero p{margin:0;opacity:.88;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px}
+@media (prefers-color-scheme: dark){ .stat{background:var(--card);border-color:var(--line)} }
+.stat b{display:block;font-size:26px;font-family:"Noto Serif SC",serif;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;opacity:.8}
+.stat .gpa-input{display:block;width:100%;background:transparent;border:none;border-bottom:1px dashed rgba(255,255,255,.45);color:inherit;font-size:26px;font-family:"Noto Serif SC",serif;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;padding:0 0 2px}
+.stat .gpa-input::placeholder{color:inherit;opacity:.7}
+.stat .gpa-input:focus{outline:none;border-bottom:2px solid var(--gold)}
+@media (prefers-color-scheme: dark){ .stat .gpa-input{border-bottom-color:var(--line)} .stat .gpa-input:focus{border-bottom-color:var(--gold)} }
+.stat .gpa-restore{display:block;margin-top:8px;min-height:30px;padding:2px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:transparent;color:inherit;font-size:12px;font-weight:700}
+.stat .gpa-restore[hidden]{display:none}
+@media (prefers-color-scheme: dark){ .stat .gpa-restore{border-color:var(--line)} }
+#progress{margin-top:14px;font-size:13px;opacity:.95}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
+@media (prefers-color-scheme: dark){ .bar{background:var(--card2)} }
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .25s}
+#sensitivity{margin-top:12px;font-size:13px;opacity:.92}
+#sensitivity b{color:var(--gold)}
+section{margin-top:28px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.sec-head h2{font-size:20px;font-weight:900}
+.sec-head .en{color:var(--muted);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.panel h3{font-size:16px;font-weight:900}
+.panel .hint{color:var(--muted);font-size:13px;margin:4px 0 12px}
+.sem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.sem-grid{grid-template-columns:repeat(2,1fr)}}
+.sem-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;line-height:1.45}
+.sem-btn b{display:block;font-size:15px}
+.sem-btn span{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sem-btn .state{color:var(--gold);font-weight:700}
+.sem-btn:not(:disabled):hover{border-color:var(--gold)}
+.sem-btn.done .state{color:var(--green)}
+.elec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+@media(max-width:640px){.elec-grid{grid-template-columns:1fr}}
+details.pool{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.pool summary{cursor:pointer;font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+.pool .hint{margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:0 14px;font-size:13px}
+.chip:not(:disabled):hover{border-color:var(--gold)}
+.chip.done{background:var(--green-bg);color:var(--green);border-color:transparent;opacity:1}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.filters .chip.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+@media (prefers-color-scheme: dark){ .filters .chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold)} }
+.group-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:22px 0 0}
+.group-head h3{font-size:17px;font-weight:900}
+.group-head span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;margin-top:12px;font-size:14px}
+.course{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.course-top{display:flex;gap:8px;align-items:center}
+.course-top .name{flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:16px;padding:6px 2px;border-bottom:1px dashed var(--line)}
+.course-top .name:focus{outline:none;border-bottom-color:var(--gold)}
+.badge{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:8px;padding:3px 9px;background:var(--card2);color:var(--muted)}
+.badge.exam{background:var(--gold-bg);color:var(--gold)}
+.badge.check{background:var(--green-bg);color:var(--green)}
+.del{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:0 12px;font-size:13px}
+.del:hover{color:var(--red);border-color:var(--red)}
+.cat{color:var(--muted);font-size:12.5px;margin-top:4px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:560px){.fields{grid-template-columns:repeat(2,1fr)}}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.field input:focus{outline:2px solid var(--gold);outline-offset:-1px}
+.field input:disabled{opacity:.35}
+.mode{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mode button{flex:1;border:none;background:var(--bg);color:var(--muted);font-size:13px;font-weight:700;padding:0 4px}
+.mode button.on{background:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){ .mode button.on{background:var(--gold);color:#1a1405} }
+.result{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.result .k{color:var(--muted);font-size:12.5px;margin-right:6px}
+.result b{font-family:"Noto Serif SC",serif;font-size:17px}
+.result .gpa b{color:var(--gold)}
+.result .warn{color:var(--red);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:0 18px;font-weight:700}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (prefers-color-scheme: dark){ .btn.primary{background:var(--gold);color:#1a1405;border-color:var(--gold)} }
+.btn.armed{border-color:var(--red);color:var(--red)}
+.btn:hover{border-color:var(--gold)}
+.saved{color:var(--muted);font-size:12.5px;align-self:center}
+.formula{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}
+.formula p{margin:0 0 10px;font-size:14px}
+.formula code{background:var(--card2);padding:2px 8px;border-radius:6px;font-size:13.5px}
+.conv{display:flex;flex-wrap:wrap;gap:6px}
+.conv span{background:var(--gold-bg);border-radius:8px;padding:4px 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.conv b{color:var(--gold)}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+@media (prefers-reduced-motion: reduce){ .bar i{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">唐山师范学院 · 法学 2026 级 · 培养方案 20261001</div>
+    <h1>绩点学分计算器</h1>
+    <p>第 1 学期 11 门课、16.75 学分已全部预置，分数空白自己填。考试课只有法理学和大学英语（一），其余为考查（当代大学生国家安全教育考核方式方案未标注）。其他学期在下方一键添加。</p>
+    <div class="stats">
+      <div class="stat"><input class="gpa-input" id="out-gpa" type="number" inputmode="decimal" min="0" max="4" step="0.01" placeholder="—" aria-label="总绩点，可自己改，改完自动保留"><span id="gpa-label">总绩点 GPA · 点数字可改</span><button class="gpa-restore" id="gpa-restore" type="button" hidden>恢复自动计算</button></div>
+      <div class="stat"><b id="out-avg">—</b><span>学分加权均分</span></div>
+      <div class="stat"><b id="out-credits">—</b><span>已计学分</span></div>
+      <div class="stat"><b id="out-points">—</b><span>学分绩点 Σ</span></div>
+    </div>
+    <div id="progress"></div>
+    <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
+    <p id="sensitivity"></p>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>添加学期</h2><span class="en">按培养方案课名、学分、考试/考查预置，分数空白</span></div>
+    <div class="panel">
+      <h3>第 1–8 学期</h3>
+      <p class="hint">点一下整学期加入计算器；删掉的课再点可补齐。第 7 学期只含必修 1.25 学分，专业方向任选须另选满 10 学分，见下方选修池。</p>
+      <div class="sem-grid" id="sem-grid"></div>
+      <div class="elec-grid" id="elec-grid"></div>
+      <details class="pool">
+        <summary>专业方向任选池（第 7 学期，选满 10 学分）</summary>
+        <p class="hint">共 14 门、每门 1 学分，只选其中 10 门，不要全加。点课名加入。</p>
+        <div class="chips" id="pool-renxuan"></div>
+      </details>
+      <details class="pool">
+        <summary>数字经济实务方向（备选方向，第 7 学期 10 学分）</summary>
+        <p class="hint">这是与私法+公法方向（第 3–5 学期限选共 15 学分）并列的备选方向。选了这个方向，就不要再把私法、公法限选重复计满。</p>
+        <div class="chips" id="pool-digital"></div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>课程</h2><span class="en">考试课默认平时+考试五五开，可切总分；空白分数不计入</span></div>
+    <div class="filters" id="filters" role="group" aria-label="按学期切换查看"></div>
+    <div id="list"></div>
+    <div class="actions">
+      <button class="btn primary" id="add" type="button">＋ 加一门自定义课</button>
+      <button class="btn" id="clear-scores" type="button">清空分数</button>
+      <button class="btn" id="reset" type="button">重置为第 1 学期</button>
+      <span class="saved" id="saved">自动保存在本机浏览器</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>换算公式</h2><span class="en">90 分 = 4.0，每差 1 分差 0.1</span></div>
+    <div class="formula">
+      <p>单门绩点 <code>= 4.0 − (90 − 总分) × 0.1</code>，90 分及以上封顶 4.0，低于 50 分为 0。</p>
+      <p>总绩点 <code>= Σ（单门绩点 × 学分）÷ Σ学分</code>；平时+考试模式下总分 <code>= 平时 × 50% + 考试 × 50%</code>。</p>
+      <div class="conv" id="conv"></div>
+      <p class="note">例：3 学分、81 分 → 绩点 3.1，学分绩点 3.1 × 3 = 9.3。课程与学分按法学专业本科人才培养方案（编号 20261001，本计算器预置共 151 学分，另有第二课堂 5 学分未计入）；当代大学生国家安全教育在方案中未标注考核方式。人文限选、任选与思政实践未定学期，单独添加。绩点换算按你定的口径，官方换算与考查课是否计入绩点以教务系统为准。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "gpa-calc-v3";
+  var OLD_KEY = "gpa-calc-v2";
+
+  /* 培养方案 20261001：[id, 课名, 学分, 考核, 类别] */
+  var PLAN = {
+    1: [
+      ["s1-jindaishi","中国近现代史纲要",3,"考查","通识基础"],
+      ["s1-dangshi","党史",1,"考查","通识基础"],
+      ["s1-xingshi1","形势与政策（一）",0.25,"考查","通识基础"],
+      ["s1-english1","大学英语（一）",3,"考试","通识基础"],
+      ["s1-pe1","大学体育（一）",1,"考查","通识基础"],
+      ["s1-xinli","大学生心理健康教育",1,"考查","通识基础"],
+      ["s1-zhiye-guihua","大学生职业规划",1,"考查","通识基础"],
+      ["s1-anquan","当代大学生国家安全教育",1,"未标注","通识基础"],
+      ["s1-daolun","学科导论",0.5,"考查","专业基础"],
+      ["s1-falixue","法理学",3,"考试","专业基础"],
+      ["s1-xianfa","宪法",2,"考查","专业基础"]
+    ],
+    2: [
+      ["s2-sixiang-daode","思想道德修养",2,"考查","通识基础"],
+      ["s2-xingshi2","形势与政策（二）",0.25,"考查","通识基础"],
+      ["s2-english2","大学英语（二）",3,"考试","通识基础"],
+      ["s2-pe2","大学体育（二）",1,"考查","通识基础"],
+      ["s2-chuangye","大学生创业基础",2,"考查","通识基础"],
+      ["s2-laodong","劳动教育",1,"考查","通识基础"],
+      ["s2-falvshi","中国法律史",2,"考查","专业基础"],
+      ["s2-xi-fazhi","习近平法治思想概论",1,"考查","专业基础"],
+      ["s2-minfa-zonglun","民法总论",4,"考试","专业核心"],
+      ["s2-xingfa-zonglun","刑法总论",4,"考试","专业核心"],
+      ["s2-shehui-shijian","社会实践",2,"考查","专业实践"]
+    ],
+    3: [
+      ["s3-maogai","毛泽东思想和中国特色社会主义理论体系概论",2,"考试","通识基础"],
+      ["s3-xi-sixiang","习近平新时代中国特色社会主义思想",2,"考试","通识基础"],
+      ["s3-xingshi3","形势与政策（三）",0.25,"考查","通识基础"],
+      ["s3-english3","大学英语（三）",2,"考试","通识基础"],
+      ["s3-pe3","大学体育（三）",1,"考查","通识基础"],
+      ["s3-zhiye-lunli","法律职业伦理",1.5,"考查","专业基础"],
+      ["s3-jingjifa","经济法",4,"考试","专业核心"],
+      ["s3-wuquan","民法分论（物权）",3,"考试","专业核心"],
+      ["s3-xingfa-fenlun","刑法分论",4,"考试","专业核心"],
+      ["s3-hetong","民法分论（合同）",3,"考查","专业方向限选 · 私法"],
+      ["s3-rengequan","民法分论（人格权）",2,"考查","专业方向限选 · 私法"],
+      ["s3-jianxi","专业见习",1,"考查","专业实践"]
+    ],
+    4: [
+      ["s4-mayuan","马克思主义基本原理",3,"考试","通识基础"],
+      ["s4-xingshi4","形势与政策（四）",0.25,"考查","通识基础"],
+      ["s4-english4","大学英语（四）",2,"考查","通识基础"],
+      ["s4-pe4","大学体育（四）",1,"考查","通识基础"],
+      ["s4-laodong-baozhang","劳动与社会保障法",2,"考查","专业核心"],
+      ["s4-xingzhengfa","行政法与行政诉讼法",4,"考试","专业核心"],
+      ["s4-minsu","民事诉讼法",4,"考试","专业核心"],
+      ["s4-xingsu","刑事诉讼法",4,"考试","专业核心"],
+      ["s4-guojifa","国际法",3,"考试","专业核心"],
+      ["s4-qinquan","民法分论（侵权责任）",2,"考查","专业方向限选 · 私法"],
+      ["s4-hunyin-jicheng","民法分论（婚姻家庭继承）",3,"考查","专业方向限选 · 私法"],
+      ["s4-moni-fating","模拟法庭",2,"考查","专业实践"]
+    ],
+    5: [
+      ["s5-xingshi5","形势与政策（五）",0.25,"考查","通识基础"],
+      ["s5-jiuye","大学生就业指导",1,"考查","通识基础"],
+      ["s5-zhishi-chanquan","知识产权法",3,"考试","专业核心"],
+      ["s5-shangfa","商法",4,"考试","专业核心"],
+      ["s5-guojisi","国际私法",1,"考查","专业核心"],
+      ["s5-jianchafa","监察法",2,"考查","专业方向限选 · 公法"],
+      ["s5-caishuifa","财税法",1,"考查","专业方向限选 · 公法"],
+      ["s5-guojijingji","国际经济法",1,"考查","专业方向限选 · 公法"],
+      ["s5-huanjing","环境资源法",1,"考查","专业方向限选 · 公法"],
+      ["s5-falv-zhensuo","法律诊所",2,"考查","专业实践"]
+    ],
+    6: [
+      ["s6-xingshi6","形势与政策（六）",0.25,"考查","通识基础"],
+      ["s6-shixi","专业实习",8,"考查","专业实践"]
+    ],
+    7: [
+      ["s7-xingshi7","形势与政策（七）",0.25,"考查","通识基础"],
+      ["s7-lunwen-xiezuo","论文写作",1,"考查","专业基础"]
+    ],
+    8: [
+      ["s8-xingshi8","形势与政策（八）",0.25,"考查","通识基础"],
+      ["s8-biyelunwen","毕业论文",6,"考查","专业实践"]
+    ]
+  };
+
+  /* 未定学期的必修学分块 */
+  var ELECTIVE_GROUPS = [
+    { key:"renwen-xian", title:"人文限选 7 学分", desc:"未定学期 · 3 门，课名改成实际选的",
+      courses:[
+        ["e-rengong-zhineng","人工智能（文）",3,"考查","人文限选 · 数字素养类"],
+        ["e-yishu","艺术修养类（改成实际课名）",2,"考查","人文限选 · 艺术修养类"],
+        ["e-guanli-xiezuo","管理与写作类（改成实际课名）",2,"考查","人文限选 · 管理与写作类"]
+      ]},
+    { key:"renwen-ren", title:"人文任选 5 学分", desc:"未定学期 · 可拆成实际选的几门",
+      courses:[
+        ["e-renwen-renxuan","人文与体育类、科技创新类（任选）",5,"考查","人文任选"]
+      ]},
+    { key:"sizheng-shijian", title:"思政实践 2 学分", desc:"未定学期 · 实践教育",
+      courses:[
+        ["e-sizheng-shijian","思政实践",2,"考查","实践教育"]
+      ]}
+  ];
+
+  /* 第 7 学期专业方向任选池：14 门各 1 学分，选满 10 学分 */
+  var POOL_RENXUAN = [
+    ["p-xingzheng-anli","行政法学案例分析",1,"考查","方向任选 · 部门法案例分析"],
+    ["p-xingshi-anli","刑事法学案例分析",1,"考查","方向任选 · 部门法案例分析"],
+    ["p-minshi-anli","民事法学案例分析",1,"考查","方向任选 · 部门法案例分析"],
+    ["p-hunyin-anli","婚姻法案例分析",1,"考查","方向任选 · 部门法案例分析"],
+    ["p-jingji-anli","经济法学案例分析",1,"考查","方向任选 · 部门法案例分析"],
+    ["p-faguan","法官工作实务",1,"考查","方向任选 · 法律实务"],
+    ["p-jianchaguan","检察官工作实务",1,"考查","方向任选 · 法律实务"],
+    ["p-lvshi","律师工作实务",1,"考查","方向任选 · 法律实务"],
+    ["p-jianchaguan2","监察官工作实务",1,"考查","方向任选 · 法律实务"],
+    ["p-zhongcaiyuan","仲裁员工作实务",1,"考查","方向任选 · 法律实务"],
+    ["p-falv-yingyu","法律英语",1,"考查","方向任选 · 数字法学"],
+    ["p-shuzi-faxue","数字法学",1,"考查","方向任选 · 数字法学"],
+    ["p-ai-faxue","人工智能法学",1,"考查","方向任选 · 数字法学"],
+    ["p-wangluo-faxue","网络法学",1,"考查","方向任选 · 数字法学"]
+  ];
+
+  /* 数字经济实务备选方向：第 7 学期 10 学分 */
+  var POOL_DIGITAL = [
+    ["p-dianshangfa","电子商务法",3,"考查","专业方向限选 · 数字经济实务"],
+    ["p-xiaofeizhe","消费者权益保护法",2,"考查","专业方向限选 · 数字经济实务"],
+    ["p-baoxianfa","保险法",2,"考查","专业方向限选 · 数字经济实务"],
+    ["p-zhengjufa","证据法",3,"考查","专业方向限选 · 数字经济实务"]
+  ];
+
+  function makeCourse(row, sem){
+    return { id:row[0], name:row[1], credits:row[2], type:row[3], cat:row[4], sem:sem,
+      mode:(row[3] === "考试" ? "split" : "total"), total:"", usual:"", exam:"" };
+  }
+  function semesterCourses(sem){
+    return PLAN[sem].map(function(row){ return makeCourse(row, sem); });
+  }
+  function gpaOf(score){
+    if (score === null || isNaN(score)) return null;
+    var g = 4.0 - (90 - score) * 0.1;
+    if (g > 4.0) g = 4.0;
+    if (g < 0) g = 0;
+    return Math.round(g * 100) / 100;
+  }
+  function num(v){ var n = parseFloat(v); return isNaN(n) ? null : n; }
+  function trim(n, d){ return n === null ? "—" : String(Math.round(n * Math.pow(10,d)) / Math.pow(10,d)); }
+  function normName(s){ return String(s || "").replace(/[\s()（）]/g, ""); }
+
+  var courses = null;
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) courses = JSON.parse(raw);
+  } catch(e){ courses = null; }
+  if (!Array.isArray(courses)) {
+    courses = semesterCourses(1);
+    /* 迁移旧版已填内容：同名课并入预置，其余保留为自定义 */
+    try {
+      var oldRaw = localStorage.getItem(OLD_KEY);
+      var old = oldRaw ? JSON.parse(oldRaw) : null;
+      if (Array.isArray(old)) {
+        old.forEach(function(o){
+          if (!o) return;
+          var meaningful = (o.name && String(o.name).trim()) || o.total !== "" && o.total != null && String(o.total) !== "" ||
+            (o.usual != null && String(o.usual) !== "") || (o.exam != null && String(o.exam) !== "");
+          if (!meaningful) return;
+          var match = null;
+          courses.forEach(function(c){ if (normName(c.name) === normName(o.name)) match = c; });
+          if (match) {
+            match.mode = o.mode === "split" ? "split" : "total";
+            match.total = o.total == null ? "" : o.total;
+            match.usual = o.usual == null ? "" : o.usual;
+            match.exam = o.exam == null ? "" : o.exam;
+            if (o.credits !== "" && o.credits != null) match.credits = o.credits;
+          } else {
+            courses.push({ id:"", name:o.name || "", credits:(o.credits == null ? "" : o.credits),
+              type:"", cat:"自定义", sem:"自定义",
+              mode:(o.mode === "split" ? "split" : "total"),
+              total:(o.total == null ? "" : o.total), usual:(o.usual == null ? "" : o.usual),
+              exam:(o.exam == null ? "" : o.exam) });
+          }
+        });
+      }
+    } catch(e){}
+  }
+
+  /* 已保存的旧数据里若有这两门，一并删掉，不再计入 */
+  courses = courses.filter(function(c){
+    return c && c.id !== "s1-junshi-lilun" && c.id !== "s1-junshi-jineng" &&
+      normName(c.name) !== "军事理论" && normName(c.name) !== "军事技能训练";
+  });
+
+  var filter = "all";
+  var list = document.getElementById("list");
+  var savedEl = document.getElementById("saved");
+
+  /* 上面的总绩点：自己改了就保留新的，不被课程分数自动覆盖 */
+  var MANUAL_GPA_KEY = "gpa-calc-manual-gpa-v1";
+  var manualGpa = null;
+  try {
+    var manualRaw = localStorage.getItem(MANUAL_GPA_KEY);
+    if (manualRaw !== null && manualRaw !== "" && !isNaN(parseFloat(manualRaw))) manualGpa = manualRaw;
+  } catch(e){ manualGpa = null; }
+  var gpaInput = document.getElementById("out-gpa");
+  var gpaLabel = document.getElementById("gpa-label");
+  var gpaRestore = document.getElementById("gpa-restore");
+  var gpaReverting = false;
+  gpaInput.addEventListener("focus", function(){ gpaInput.select(); });
+  gpaInput.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter"){ gpaInput.blur(); }
+    else if (ev.key === "Escape"){ gpaReverting = true; gpaInput.blur(); }
+  });
+  gpaInput.addEventListener("change", function(){
+    if (gpaReverting){ gpaReverting = false; updateSummary(); return; }
+    var v = String(gpaInput.value).trim();
+    if (v === ""){
+      manualGpa = null;
+      try { localStorage.removeItem(MANUAL_GPA_KEY); } catch(e){}
+      updateSummary();
+      return;
+    }
+    var n = parseFloat(v);
+    if (isNaN(n) || n < 0 || n > 4){ updateSummary(); return; }
+    manualGpa = n.toFixed(2);
+    try {
+      localStorage.setItem(MANUAL_GPA_KEY, manualGpa);
+      savedEl.textContent = "绩点已保留 · 本机浏览器";
+    } catch(e){ savedEl.textContent = "保存失败（浏览器限制）"; }
+    updateSummary();
+  });
+  gpaRestore.addEventListener("click", function(){
+    manualGpa = null;
+    try { localStorage.removeItem(MANUAL_GPA_KEY); } catch(e){}
+    updateSummary();
+  });
+
+  function scoreOf(c){
+    if (c.mode === "split"){
+      var u = num(c.usual), e = num(c.exam);
+      if (u === null || e === null) return null;
+      return u * 0.5 + e * 0.5;
+    }
+    return num(c.total);
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(courses)); savedEl.textContent = "已自动保存 · 本机浏览器"; }
+    catch(e){ savedEl.textContent = "保存失败（浏览器限制）"; }
+  }
+  function hasId(id){
+    return courses.some(function(c){ return c.id && c.id === id; });
+  }
+  function groupKey(c){ return String(c.sem == null ? "自定义" : c.sem); }
+  function groupLabel(key){
+    if (/^[1-8]$/.test(key)) return "第 " + key + " 学期";
+    return key;
+  }
+  var GROUP_ORDER = ["1","2","3","4","5","6","7","8","选修","自定义"];
+
+  function resultHTML(c){
+    var score = scoreOf(c), gpa = gpaOf(score), credits = num(c.credits);
+    var points = (gpa !== null && credits !== null) ? gpa * credits : null;
+    return '<span><span class="k">总分</span><b>' + trim(score,1) + '</b></span>' +
+      '<span class="gpa"><span class="k">绩点</span><b>' + trim(gpa,2) + '</b></span>' +
+      '<span><span class="k">学分绩点</span><b>' + trim(points,2) + '</b></span>' +
+      (score !== null && score < 60 ? '<span class="warn">不及格，无学分风险</span>' : '') +
+      (score === null ? '<span class="k">填完分数后计入总绩点</span>' : '');
+  }
+
+  function groupStats(key){
+    var n = 0, credits = 0, filled = 0, filledCredits = 0;
+    courses.forEach(function(c){
+      if (groupKey(c) !== key) return;
+      n++;
+      var cr = num(c.credits);
+      if (cr !== null && cr > 0) credits += cr;
+      if (scoreOf(c) !== null && cr !== null && cr > 0){ filled++; filledCredits += cr; }
+    });
+    return { n:n, credits:credits, filled:filled, filledCredits:filledCredits };
+  }
+  function groupHeadText(key){
+    var s = groupStats(key);
+    return s.n + " 门 · " + trim(s.credits,2) + " 学分 · 已填 " + s.filled + "/" + s.n +
+      " 门（" + trim(s.filledCredits,2) + " 学分）";
+  }
+
+  function renderPanels(){
+    var semGrid = document.getElementById("sem-grid");
+    semGrid.innerHTML = "";
+    [1,2,3,4,5,6,7,8].forEach(function(sem){
+      var rows = PLAN[sem];
+      var total = rows.reduce(function(a,r){ return a + r[2]; }, 0);
+      var missing = rows.filter(function(r){ return !hasId(r[0]); }).length;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sem-btn" + (missing === 0 ? " done" : "");
+      btn.disabled = missing === 0;
+      btn.innerHTML = "<b>第 " + sem + " 学期</b><span>" + rows.length + " 门 · " + trim(total,2) + " 学分</span>" +
+        '<span class="state">' + (missing === 0 ? "已添加" : (missing === rows.length ? "＋ 添加本学期" : "＋ 补齐缺的 " + missing + " 门")) + "</span>";
+      btn.addEventListener("click", function(){
+        rows.forEach(function(r){ if (!hasId(r[0])) courses.push(makeCourse(r, sem)); });
+        filter = String(sem);
+        save(); render();
+        document.getElementById("filters").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
+      semGrid.appendChild(btn);
+    });
+
+    var elecGrid = document.getElementById("elec-grid");
+    elecGrid.innerHTML = "";
+    ELECTIVE_GROUPS.forEach(function(g){
+      var missing = g.courses.filter(function(r){ return !hasId(r[0]); }).length;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sem-btn" + (missing === 0 ? " done" : "");
+      btn.disabled = missing === 0;
+      btn.innerHTML = "<b></b><span></span>" +
+        '<span class="state">' + (missing === 0 ? "已添加" : "＋ 添加") + "</span>";
+      btn.querySelector("b").textContent = g.title;
+      btn.querySelector("span").textContent = g.desc;
+      btn.addEventListener("click", function(){
+        g.courses.forEach(function(r){ if (!hasId(r[0])) courses.push(makeCourse(r, "选修")); });
+        filter = "选修";
+        save(); render();
+        document.getElementById("filters").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
+      elecGrid.appendChild(btn);
+    });
+
+    [["pool-renxuan", POOL_RENXUAN], ["pool-digital", POOL_DIGITAL]].forEach(function(pair){
+      var box = document.getElementById(pair[0]);
+      box.innerHTML = "";
+      pair[1].forEach(function(r){
+        var added = hasId(r[0]);
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip" + (added ? " done" : "");
+        chip.disabled = added;
+        chip.textContent = r[1] + " · " + trim(r[2],2) + " 学分" + (added ? " · 已加" : "");
+        chip.addEventListener("click", function(){
+          if (!hasId(r[0])) courses.push(makeCourse(r, 7));
+          save(); render();
+        });
+        box.appendChild(chip);
+      });
+    });
+  }
+
+  function renderFilters(){
+    var box = document.getElementById("filters");
+    box.innerHTML = "";
+    var present = GROUP_ORDER.filter(function(k){
+      return courses.some(function(c){ return groupKey(c) === k; });
+    });
+    if (filter !== "all" && present.indexOf(filter) === -1) filter = "all";
+    var all = document.createElement("button");
+    all.type = "button";
+    all.className = "chip" + (filter === "all" ? " on" : "");
+    all.textContent = "全部 " + courses.length + " 门";
+    all.addEventListener("click", function(){ filter = "all"; render(); });
+    box.appendChild(all);
+    present.forEach(function(k){
+      var s = groupStats(k);
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (filter === k ? " on" : "");
+      chip.textContent = groupLabel(k) + " · " + trim(s.credits,2) + " 学分";
+      chip.addEventListener("click", function(){ filter = k; render(); });
+      box.appendChild(chip);
+    });
+  }
+
+  function courseCard(c){
+    var div = document.createElement("div");
+    div.className = "course";
+    div.innerHTML =
+      '<div class="course-top">' +
+        '<input class="name" data-f="name" aria-label="课程名" placeholder="课程名">' +
+        '<span class="badge"></span>' +
+        '<button class="del" type="button">删除</button>' +
+      '</div>' +
+      '<div class="cat"></div>' +
+      '<div class="fields">' +
+        '<div class="field"><label>学分</label><input data-f="credits" type="number" inputmode="decimal" min="0" step="0.25" placeholder="如 3"></div>' +
+        '<div class="field"><label>计分方式</label><div class="mode">' +
+          '<button type="button" data-mode="total">总分</button>' +
+          '<button type="button" data-mode="split">平时+考试</button>' +
+        '</div></div>' +
+        (c.mode === "split"
+          ? '<div class="field"><label>平时分（50%）</label><input data-f="usual" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0–100"></div>' +
+            '<div class="field"><label>考试分（50%）</label><input data-f="exam" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0–100"></div>'
+          : '<div class="field"><label>总分</label><input data-f="total" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="0–100"></div>' +
+            '<div class="field"><label>五五开时</label><input disabled placeholder="切到平时+考试"></div>') +
+      '</div>' +
+      '<div class="result">' + resultHTML(c) + '</div>';
+
+    var badge = div.querySelector(".badge");
+    if (c.type === "考试"){ badge.textContent = "考试"; badge.classList.add("exam"); }
+    else if (c.type === "考查"){ badge.textContent = "考查"; badge.classList.add("check"); }
+    else if (c.type === "未标注"){ badge.textContent = "考核未标注"; }
+    else { badge.remove(); }
+    div.querySelector(".cat").textContent = c.cat || "";
+    div.querySelector('[data-f="name"]').value = c.name || "";
+    div.querySelector('[data-f="name"]').setAttribute("aria-label", "课程名：" + (c.name || "自定义"));
+    div.querySelector('[data-f="credits"]').value = c.credits;
+    div.querySelector('[data-f="credits"]').setAttribute("aria-label", (c.name || "自定义课") + "学分");
+    ["total","usual","exam"].forEach(function(f){
+      var inp = div.querySelector('[data-f="' + f + '"]');
+      if (inp) inp.setAttribute("aria-label", (c.name || "自定义课") +
+        (f === "total" ? "总分" : f === "usual" ? "平时分" : "考试分"));
+    });
+    if (c.mode === "split"){
+      div.querySelector('[data-f="usual"]').value = c.usual;
+      div.querySelector('[data-f="exam"]').value = c.exam;
+    } else {
+      div.querySelector('[data-f="total"]').value = c.total;
+    }
+    div.querySelectorAll(".mode button").forEach(function(b){
+      if (b.getAttribute("data-mode") === c.mode) b.classList.add("on");
+      b.addEventListener("click", function(){
+        c.mode = b.getAttribute("data-mode");
+        save(); render();
+      });
+    });
+    div.querySelectorAll("input[data-f]").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        c[inp.getAttribute("data-f")] = inp.value;
+        save(); updateSummary();
+        div.querySelector(".result").innerHTML = resultHTML(c);
+        var head = list.querySelector('[data-group-head="' + groupKey(c) + '"]');
+        if (head) head.textContent = groupHeadText(groupKey(c));
+      });
+    });
+    div.querySelector(".del").addEventListener("click", function(){
+      var i = courses.indexOf(c);
+      if (i >= 0) courses.splice(i, 1);
+      save(); render();
+    });
+    return div;
+  }
+
+  function render(){
+    renderPanels();
+    renderFilters();
+    list.innerHTML = "";
+    var shown = 0;
+    GROUP_ORDER.forEach(function(key){
+      if (filter !== "all" && filter !== key) return;
+      var inGroup = courses.filter(function(c){ return groupKey(c) === key; });
+      if (!inGroup.length) return;
+      var head = document.createElement("div");
+      head.className = "group-head";
+      var h = document.createElement("h3");
+      h.textContent = groupLabel(key);
+      var meta = document.createElement("span");
+      meta.setAttribute("data-group-head", key);
+      meta.textContent = groupHeadText(key);
+      head.appendChild(h);
+      head.appendChild(meta);
+      list.appendChild(head);
+      inGroup.forEach(function(c){ list.appendChild(courseCard(c)); shown++; });
+    });
+    if (!shown){
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "还没有课程。在上方点「第 1 学期」添加，或加一门自定义课。";
+      list.appendChild(empty);
+    }
+    updateSummary();
+  }
+
+  function updateSummary(){
+    var sumCredits = 0, sumPoints = 0, sumWeighted = 0, counted = 0;
+    var addedCredits = 0;
+    courses.forEach(function(c){
+      var cr = num(c.credits);
+      if (cr !== null && cr > 0) addedCredits += cr;
+      var score = scoreOf(c);
+      if (score === null || cr === null || cr <= 0) return;
+      sumCredits += cr;
+      sumPoints += gpaOf(score) * cr;
+      sumWeighted += score * cr;
+      counted++;
+    });
+    if (document.activeElement !== gpaInput){
+      gpaInput.value = manualGpa !== null ? manualGpa : (counted ? (sumPoints / sumCredits).toFixed(2) : "");
+    }
+    gpaLabel.textContent = manualGpa !== null ? "总绩点 GPA · 手动已保留" : "总绩点 GPA · 点数字可改";
+    gpaRestore.hidden = manualGpa === null;
+    document.getElementById("out-avg").textContent = counted ? (sumWeighted / sumCredits).toFixed(1) : "—";
+    document.getElementById("out-credits").textContent = counted ? trim(sumCredits,2) : "—";
+    document.getElementById("out-points").textContent = counted ? trim(sumPoints,2) : "—";
+    document.getElementById("progress").textContent =
+      "已添加 " + courses.length + " 门 · " + trim(addedCredits,2) + " 学分；已填 " + counted +
+      " 门 · " + trim(sumCredits,2) + " 学分（空白不计入总绩点）";
+    document.getElementById("bar-fill").style.width =
+      (addedCredits > 0 ? Math.min(100, sumCredits / addedCredits * 100) : 0) + "%";
+    var s = document.getElementById("sensitivity");
+    if (counted && sumCredits > 0){
+      s.innerHTML = "当前已填 " + trim(sumCredits,2) + " 学分盘子里，一门 3 学分课每涨 1 分，总绩点涨 <b>" +
+        ((0.1*3)/sumCredits).toFixed(3) + "</b>；涨 10 分（封顶 4.0 前）约涨 <b>" + ((1.0*3)/sumCredits).toFixed(2) +
+        "</b>。填满的学分越多，单门课的影响越小。";
+    } else {
+      s.textContent = "先填法理学和大学英语（一）的平时分、考试分，就能看到这两门 3 学分考试课把总绩点拉到哪。";
+    }
+  }
+
+  document.getElementById("add").addEventListener("click", function(){
+    courses.push({ id:"", name:"", credits:2, type:"", cat:"自定义", sem:"自定义",
+      mode:"total", total:"", usual:"", exam:"" });
+    filter = "自定义";
+    save(); render();
+    var names = list.querySelectorAll(".name");
+    if (names.length) names[names.length - 1].focus();
+  });
+
+  function armable(id, label, action){
+    var btn = document.getElementById(id);
+    var armed = false, timer = null;
+    btn.addEventListener("click", function(){
+      if (!armed){
+        armed = true;
+        btn.textContent = "确认" + label + "？再点一次";
+        btn.classList.add("armed");
+        timer = setTimeout(function(){
+          armed = false;
+          btn.textContent = label;
+          btn.classList.remove("armed");
+        }, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      armed = false;
+      btn.textContent = label;
+      btn.classList.remove("armed");
+      action();
+    });
+  }
+  armable("clear-scores", "清空分数", function(){
+    courses.forEach(function(c){ c.total = ""; c.usual = ""; c.exam = ""; });
+    save(); render();
+  });
+  armable("reset", "重置为第 1 学期", function(){
+    courses = semesterCourses(1);
+    filter = "all";
+    save(); render();
+  });
+
+  var conv = document.getElementById("conv");
+  [100,95,90,85,81,80,75,70,65,60,55,50].forEach(function(s){
+    var span = document.createElement("span");
+    span.innerHTML = s + " 分 = <b>" + gpaOf(s).toFixed(1) + "</b>";
+    conv.appendChild(span);
+  });
+
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
